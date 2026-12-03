@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¼gelton Instruments */
 /* Felucca quick layers: while a page button is held, the keys and KNOB 1..4
  * are its shortcuts and its map shows over the page. One table (LAYERS) drives the gesture, the keys, the knobs,
  * the LEDs and the overlay:
@@ -31,7 +31,7 @@
  * the map at once, no tap. Keys pressed with the button down are the layer's (seq.c keyboard_block): silent, no
  * MIDI, never recorded; keys held before stay notes. Only one layer at a time: a second layer button is ignored.
  * PLAY and REC work in every layer (GLO held + PLAY: RESTART; GLO's lock: PLAY as always, Felucca #183); SAVE, HOME, SEQ and the other page buttons are swallowed. In SET
- * layers OCT± do not shift the octave: OCT- (on release, not with OCT+) puts back what the layer changed since it
+ * layers OCTÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â± do not shift the octave: OCT- (on release, not with OCT+) puts back what the layer changed since it
  * opened. A HOLD key's effect lasts until the key is let go, the map with it. No layer in the menu, a dialog,
  * NAME or the UPDATE MODE countdown. After a tap, until the layer has been opened once: "HOLD [GLO] QUICK"
  * (the seen bits are kept with the settings, favorites.c spare byte).
@@ -49,6 +49,7 @@ typedef struct {
     const char *head;                  /* (FAM_HOME: the layer's own knobs) the header over the map */
     khint_t foot[3];                   /* the footer's key hints (a third with no word: none) */
 } layer_t;
+static int live_jam_on(void){return ui.layer==LAYER_GLO;}
 static const layer_t LAYERS[LAYER_N] = {
     {0, 0, 0, "", {{0, 0}, {0, 0}, {0, 0}}},
     {B_FX, LK_HOLD, FAM_HOME, "[FX] HOLD", {{KC_WHITE, "EFFECTS"}, {KC_BLACK, "MUTE"}, {KC_K14, "MACROS"}}},   /* (LET GO: the
@@ -121,7 +122,7 @@ static uint32_t layer_btn(void) { return LAYERS[ui.layer % LAYER_N].btn; }
 static const char *const REC_GRID_NAME[] = {"TRACK", "1/2", "1/2 D", "1/2 T", "1/4", "1/4 D", "1/4 T",
                                           "1/8", "1/8 D", "1/8 T", "1/16", "1/16 D", "1/16 T", "1/32"};
 _Static_assert(NELEM(REC_GRID_NAME) == NELEM(REC_GRID_TICKS), "recording grid labels");
-static const char *layer_head(void) { return ui.layer == LAYER_FX && perf_latch_on ? "[FX] LATCH" : LAYERS[ui.layer % LAYER_N].head; }
+static const char *layer_head(void) { return ui.layer == LAYER_GLO ? "LIVE JAM" : ui.layer == LAYER_FX && perf_latch_on ? "[FX] LATCH" : LAYERS[ui.layer % LAYER_N].head; }
 static uint32_t layer_open(void) { return ui.ly && (ui.ly_t0 & LY_OPEN) && ly_down(ui.ly) && layer_allowed() ? ui.ly : 0u; }
 static int layer_set_open(void)                 /* (FX LATCH: FX is one too, OCT- turns all off) */
 {
@@ -200,13 +201,16 @@ static void layer_lock_input(uint32_t pressed)
                     (ui.lock == LAYER_PERF && perf_scenes() ? 1u << panel.btn[B_SAVE] : 0u);
     if (!ui.lock)
         return;
-    if (pressed & ly_bit(ui.lock))
+    if (pressed & ly_bit(ui.lock)) {
+        if(ui.lock==LAYER_GLO)ui.ly_t0=(fm1_ticks()&~15u)|1u|LY_OPEN; /* a fresh peek, not the old long hold */
         ui.lock = 0;
+    }
     else if (pressed & ~keep & ~(1u << panel.btn[B_HOME]))
         layer_let_go(1);
 }
 static int layer_locked(void) { return ui.lock && ui.layer == ui.lock; }   /* (the map's header: the lock's mark) */
 
+static void jam_reset_all(uint32_t capture);
 static void layer_opened(uint32_t l);
 /* (Skiff U2) SHIFT + a layer's button (pressed: the button's bit): that layer locked open over the page as it is; its
  * own lock: closed. Another layer open or locked closes first */
@@ -255,6 +259,7 @@ static uint32_t layer_bits_all(void)
 /* the layer opened: once seen, no more hint; SET: what OCT- will put back */
 static void layer_opened(uint32_t l)
 {
+    if(l==LAYER_GLO)jam_reset_all(1);
     uint32_t k;
     if (!((layer_seen >> l) & 1u)) {
         layer_seen |= (uint8_t)(1u << l);
@@ -307,6 +312,8 @@ static uint32_t layer_gesture(uint32_t now, uint32_t combo)
             if ((l == LAYER_PERF || l == LAYER_FX) && held)
                 layer_home_lock();
         }
+        /* GLO stays open after a long hold, including when keys opened it early. */
+        if(l==LAYER_GLO && held && (*t0&LY_OPEN) && !(*t0&LY_DEAD) && !ui.lock)layer_home_lock();
         return 0;
     }
     l = *t0 & (LY_OPEN | LY_DEAD) || combo ? 0u : l;   /* (a knob turned as it was let go: a combo, no tap) */
@@ -383,7 +390,7 @@ static void edit_load(uint32_t e, int32_t step)
     lys.loaded |= snd_id() != id;
 }
 
-/* White keys 1–7 select musical families; the next two clear or narrow the list. */
+/* White keys 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ7 select musical families; the next two clear or narrow the list. */
 static uint32_t edit_list_mode(uint32_t key)
 {
     return key < PT_N - 1u ? key + 2u : key - (PT_N - 1u);
@@ -468,6 +475,16 @@ static void tools_key(uint32_t p)
 
 static void seq_clear_column(uint32_t slot);
 
+static uint32_t clear_parts_at;static uint8_t clear_parts_track;
+static void seq_clear_parts_start(void){
+ if(transport_busy()){ui_message("STOP TO CLEAR PARTS");return;}
+ clear_parts_at=fm1_ms|1u;clear_parts_track=song.sel;ui_message("HOLD F5: ALL PARTS");
+}
+static void seq_clear_parts_poll(void){
+ if(!clear_parts_at)return;
+ if(!(kb_layer&(1u<<24))||layer_open()!=LAYER_SEQ||song.sel!=clear_parts_track||eu.on){clear_parts_at=0;ui_message("CLEAR PARTS CANCELLED");return;}
+ if(fm1_ms-(clear_parts_at&~1u)>=1000u){clear_parts_at=0;chain_simple_clear_parts();}
+}
 static void seq_clear_all_start(void)
 {
     if (!layer_open() || eu.on)
@@ -592,7 +609,7 @@ static void perf_slot_key(uint32_t k, uint32_t p)
     entry_ui(p);
 }
 
-/* The first eight black keys mute T1–T8. Their immediate white neighbours solo
+/* The first eight black keys mute T1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œT8. Their immediate white neighbours solo
  * the same tracks. The last three white keys are ALL, FILL and TAP. */
 enum { GW_ALL = 8, GW_FILL, GW_TAP, GW_NONE };
 static const uint8_t GLO_W[] = {0, 1, 2, GW_NONE, 3, 4, GW_NONE, 5, 6, 7,
@@ -676,7 +693,8 @@ static void layer_key(uint32_t l, uint32_t k)
         else if (!key_black(k) && p < BANK_SLOTS)
             perf_slot_key(k, p);                        /* ((2.0) the black keys: mute_keys) */
     } else if (l == LAYER_SEQ) {
-        if (!key_black(k) && p == SEQ_ALL_PLACE)
+        if (!key_black(k) && p == 14u) seq_clear_parts_start();
+        else if (!key_black(k) && p == SEQ_ALL_PLACE)
             seq_clear_all_start();
         else if (!key_black(k))
             tools_key(p);
@@ -691,6 +709,7 @@ static void layer_keys(uint32_t keys)
 {
     uint32_t k, l = layer_open() ? layer_open() : ui.layer, s = 0;
     seq_clear_all_poll();
+    seq_clear_parts_poll();
     mute_keys(l, keys);
     for (k = 0; keys && k < 27u; k++)
         if ((keys >> k) & 1u)
@@ -751,6 +770,28 @@ static void perform_reset_params(void)
     ui_message("PARAMETERS RESET");
 }
 
+/* LIVE JAM follows one selected track; K4 always keeps its volume. */
+static uint32_t live_jam_id(const track_t *t,uint32_t k){
+ if(k==3u)return P_LEVEL;
+ if(t->eng_req%NENGINES==ENGI_WAVETABLE){static const uint8_t ids[]={P_E1,P_E4,P_E5};return ids[k%3u];}
+ return ENGINES[t->eng_req%NENGINES]->knob[k%3u];
+}
+/* RESET ALL: only the three LIVE JAM sound controls, never volume or notes. */
+static struct { int16_t base[NTRK][3]; uint32_t sound[NTRK]; uint8_t dirty; } jam_reset __attribute__((section(".pool")));
+static void jam_reset_all(uint32_t capture)
+{
+ for(uint32_t t=0;t<NTRK;t++){
+  track_t *p=&trk[t];uint32_t sound=p->eng_req|((uint32_t)p->preset<<8)|((uint32_t)p->user<<16);
+  if(capture || jam_reset.sound[t]==sound){
+   for(uint32_t k=0;k<3;k++){
+    uint32_t id=live_jam_id(p,k);
+    if(capture)jam_reset.base[t][k]=p->p[id];else p->p[id]=jam_reset.base[t][k];
+   }
+   jam_reset.sound[t]=sound;
+  }
+ }
+ jam_reset.dirty=0;
+}
 static void layer_knob(uint32_t k, int32_t s)
 {
     uint32_t l = layer_open();
@@ -765,9 +806,13 @@ static void layer_knob(uint32_t k, int32_t s)
             s = -s;                                     /* DEPTH (100 - perf_k[3]) rises to the right (#40: it fell) */
         (void)mom_hold(&perf_k[k], 0);
         perf_k[k] = (int16_t)clamp(perf_k[k] + accel(EN_K1 + k, s, k ? 100 : 200), k ? 0 : -100, 100);   /* (#126) */
-    } else if (l == LAYER_GLO) {                        /* the four tracks' LEVEL (T1..T4; (Skiff phase 6) the four
-                                                         * shown: ui.c trk_top), recorded as on MIXER */
-        layer_level(&trk[trk_top() + k], k, s);
+    } else if (l == LAYER_GLO) {
+        uint32_t id=live_jam_id(TSEL,k);
+        if(k==3u)layer_level(TSEL,k,s);
+        else if(id<P_COUNT){const param_desc_t *d=track_desc(TSEL,id);
+            TSEL->p[id]=(int16_t)param_turn(d,TSEL->p[id],accel(EN_K1+k,s,d->fmt==F_ENUM?0:d->max-d->min));jam_reset.dirty=1;
+            motion_capture(TSEL,id,TSEL->p[id]);ml_knob(TSEL,id);
+        }
     } else if (l == LAYER_EDIT) {                       /* ENG, No., FAV */
         if (k == 0u)
             edit_load(eng_step_for(song.sel, TSEL->eng_req, s), 0);
@@ -871,6 +916,7 @@ static uint32_t layer_oct(uint32_t pressed, uint32_t oct)
         ui_message("ALL LANES ON");
         ui.force = 1;
     }
+    if(lys.l==LAYER_GLO && (mine&1u)){jam_reset_all(0);mine&=~1u;}
     if (mine & 1u) {                                    /* OCT-: back to when it opened */
         if (lys.l == LAYER_FX) {                        /* (FX LATCH) every effect and macro off */
             perf_latched = 0;
@@ -1164,7 +1210,7 @@ static void layer_glo(void)
         char note[4];
         if (t < NTRK) {
             int32_t x = 4 + 59 * (int32_t)(t % 4u), y = 2 + 41 * (int32_t)(t / 4u);
-            char title[] = {'T', (char)('1' + t), 0};
+            char title[] = {(t==song.sel?'>':' '),'T', (char)('1' + t), 0};
             cv_text_in(x, y, 54, &AF_S, title, T_TRK(t), cv_bg);
             glo_note(note, p, 0);
             glo_pair_cell(x, y + 11, "SOLO", note, 1, (perf_solo >> t) & 1u);
@@ -1378,10 +1424,8 @@ static void layer_seq(void)
     }
     if (!eu.on) {
         uint16_t ink, fill = lc_box(6, 86, 228, 13, lc_fill(lys.reset_all_at ? LS_WAIT : LS_OFF, &ink));
-        char info[] = "A / 8 TRACKS";
-        info[0] = (char)('A' + lys.reset_all_slot);
-        cv_text_on(12, 86 + CAP_IN(S, 13), &AF_S, "G5  CLEAR ALL", lys.reset_all_at ? ink : T_ACCENT, fill);
-        cv_text_r(228, 86 + CAP_IN(S, 13), &AF_S, lys.reset_all_at ? info : "HOLD 1s", ink, fill);
+        cv_text_on(10,86+CAP_IN(S,13),&AF_S,"F5 ALL PARTS",T_ACCENT,fill);
+        cv_text_r(232,86+CAP_IN(S,13),&AF_S,"G5 8 TRACKS",ink,fill);
     }
     for (p = 0; drum && p < NLANE; p++) {               /* the lanes (black keys 1..8): 8 cells of 18 px, 2 px apart */
         int32_t x = 6 + 20 * (int32_t)p;
@@ -1469,12 +1513,11 @@ static void layer_cards(uint32_t l)
             fmt_int(val, 100 - perf_k[3]);
             draw_column(3, "DEPTH", val, "%", VR_LIVE, (100 - perf_k[3]) * 10, ICON_MIX);
         }
-    } else if (l == LAYER_GLO) {                        /* the four tracks' LEVEL (the track's icon; muted: dim; */
-        for (c = 0; c < 4u; c++) {                      /* (Skiff phase 6) the four shown, ui.c trk_top) */
-            uint32_t k = trk_top() + c;
-            param_format(&TP[P_LEVEL], trk[k].p[P_LEVEL], val, &unit);
-            draw_column(c, "LEVEL", val, unit, glo_sounding(k) ? VR_LIVE : VR_DIM, RATIO(&TP[P_LEVEL], trk[k].p[P_LEVEL]),
-                        trk_icon(k, 1));
+    } else if (l == LAYER_GLO) {
+        for(c=0;c<4u;c++){
+            uint32_t id=live_jam_id(TSEL,c);const param_desc_t *d=track_desc(TSEL,id);int16_t v=TSEL->p[id];
+            param_format(d,v,val,&unit);
+            draw_column(c,c==3u?"VOLUME":d->label,val,unit,VR_LIVE,RATIO(d,v),param_icon(d,v));
         }
     } else if (l == LAYER_EDIT) {
         engine_columns();
@@ -1530,14 +1573,14 @@ static void layer_cards(uint32_t l)
 
 static void draw_layer(void)
 {
-    uint32_t l = ui.layer % LAYER_N, sig = l * 7919u + ux.gen * 977u, rs;
+    uint32_t l = ui.layer % LAYER_N, sig = l * 7919u + ux.gen * 977u, rs, jam_foot;
     layer_cards(l);
     if (l == LAYER_FX)
         sig += (perf_kill ? 0u : perf_held | perf_latched) * 31u + perf_latch_on * 11u + perf_act * 131u + perf_avail() * 7u + (uint32_t)perf_harm_on() * 3u +
                glo_mutes() * 7717u + perf_cut * 2803u + (uint32_t)seq_fill_on() * 104729u;   /* ((2.0, D 1A) the black keys: GLO's MUTE) */
     else if (l == LAYER_GLO)
         sig += perf_solo * 31u + (uint32_t)song.g[G_CLOCK] * 5u + (uint32_t)seq_fill_on() * 104729u +
-               glo_mutes() * 131u + trk_top() * 1299709u + (perf_cut | perf_held >> PF_M1) * 2803u;   /* ((2.0) holds) */
+               glo_mutes() * 131u + jam_reset.dirty * 617u + song.sel * 1299709u + snd_id()*977u + up_gen*101u + (perf_cut | perf_held >> PF_M1) * 2803u;   /* ((2.0) holds) */
     else if (l == LAYER_SCL)
         sig += (uint32_t)TSEL->p[P_SCALE] * 31u;
     else if (l == LAYER_REC)
@@ -1554,6 +1597,7 @@ static void draw_layer(void)
         sig += snd_id() * 31u + (uint32_t)preset_favorite() * 5u + up_gen * 101u + song.sel * 977u +
                drum_mute[song.sel] * 2654435761u;   /* ((1.3) the lanes' mutes) */   /* ((Skiff phase 6) its
                                                                                     * track: what it may play) */
+    jam_foot=l==LAYER_GLO && (ui.force || sig!=ui.layer_sig);
     if (ui.force || sig != ui.layer_sig) {
         ui.layer_sig = sig;
         cv_begin(240, H_GRAPH + foot_less(), T_BG);  /* ((Skiff) BLOCKS: the taller panel, a map centred in it; not
@@ -1579,11 +1623,18 @@ static void draw_layer(void)
         cv_blit(0, Y_GRAPH);
     }
     rs = l == LAYER_FX && !perf_latch_on && mom_held(1) ? 1u + ret_mode() : 0u;
-    if (ui.force || rs != lys.ret) {                    /* the footer: what the keys, knobs and buttons do */
+    if (ui.force || rs != lys.ret || jam_foot) {                    /* the footer: what the keys, knobs and buttons do */
         lys.ret = (uint8_t)rs;
         cv_begin(240, foot_h(), T_BG);
         if (rs) {                                       /* ((2.0) FX's macros, a throw out: LET GO .., OCT+: KEEP) */
             ret_hints(rs, foot_line_y());
+        } else if (l == LAYER_GLO) {
+            char name[24],line[32];sound_name(TSEL,name);
+            line[0]='T';line[1]=(char)('1'+song.sel);line[2]=' ';line[3]=0;str_cpy(line+3,name,29);
+            cv_free_text(8,0,&AF_S,line,T_TRK(song.sel),T_BG,148);
+            cv_free_text(160,0,&AF_S,ENGINES[TSEL->eng_req%NENGINES]->name,T_MID,T_BG,72);
+            cv_free_hint(8,12,"ALGORITHM: CHOOSE TRACK",T_MID,T_BG,224);
+            cv_free_hint(8,25,jam_reset.dirty?"OCT-: RESET ALL":"",T_ACCENT,T_BG,224);
         } else if (l == LAYER_PERF) {                   /* (Skiff) as the B mockup: what the keys do, on the names' */
             const char *r = "BLACK: MUTE";
             cv_free_hint(8, foot_line_y(), perf_scenes() ? "[SAVE] + WHITE: STORE" : "WHITE: PATTERN", T_MID, T_BG, 128);

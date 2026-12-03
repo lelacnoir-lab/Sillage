@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¼gelton Instruments */
 /* Felucca UI drawing: the header, the four knob cards, the footer (steps + engine / preset / page)
  * and the frame; the panel between the cards and the footer is ui_graph.c. The layout:
  * flat SURF cards and panels on BG,
@@ -660,7 +660,7 @@ static void draw_foot(void)
             str_cpy(context, "SOUND DESIGN ", sizeof context);
             str_cpy(context + 13, e->name, sizeof context - 13u);
         } else if (pg->graph == GR_FXDLY || pg->graph == GR_FXREV)
-            str_cpy(context, "K2-4 BUS COMMUN", sizeof context);
+            str_cpy(context, "K1 SEND / K2-4 GLOBAL", sizeof context);
         else if (pg->graph == GR_ROLL || pg->graph == GR_FEEL) {
             uint32_t pages, offset = step_off(&pages, 16);
             str_cpy(context, "P ", sizeof context);
@@ -890,11 +890,12 @@ static void draw_columns(void)
     if (!ui.home && cur_page()->graph == GR_BAR) {
         uint32_t span = bar_steps(TSEL);
         if (span)
-            fmt_int(val, 1 + (int32_t)(ui.cursor / span));
+            bar_location(val,TSEL,lists.cur[song.sel]&3u,ui.cursor/span);
         draw_column(0, "BAR", span ? val : "--", "", VR_LIVE, -1, ICON_NONE);
         draw_column(1, "ACTION", BAR_ACTION[bar_action], "", VR_LIVE, -1, ICON_NONE);
-        if (span && bar_action == BAR_PASTE)
-            fmt_int(val, 1 + (int32_t)clamp(bar_dest, 0, bar_count(TSEL, span) - 1u));
+        if (span && bar_action == BAR_PASTE){
+            uint32_t part,bar;bar_resolve(TSEL,bar_dest,&part,&bar);bar_location(val,TSEL,part,bar);
+        }
         draw_column(2, "DEST", span && bar_action == BAR_PASTE ? val : "--", "", VR_LIVE, -1, ICON_NONE);
         draw_column(3, "SCOPE", !drum_track(TSEL) ? "TRACK" : bar_lane ? drum_lane_abbr(TSEL, bar_lane - 1u) : "KIT",
                     "", VR_LIVE, -1, ICON_NONE);
@@ -1214,7 +1215,7 @@ static void draw_columns(void)
         } else {
             str_cpy(val, t->step[ui.cursor].time == ST_TIE ? "TIE" : "--", sizeof val);
         }
-        draw_column(2, "LENGTH", val, unit, f < NSTEP ? VR_LIVE : VR_DIM, -1, ICON_AUTO);
+        draw_column(2, "NOTE LEN", val, unit, f < NSTEP ? VR_LIVE : VR_DIM, -1, ICON_AUTO);
         fmt_int(val, f < NSTEP ? (int32_t)step_vel(&t->step[f]) : 0);
         draw_column(3, "VELOCITY", f < NSTEP ? val : "--", "", f < NSTEP ? VR_LIVE : VR_DIM,
                     f < NSTEP ? (int32_t)step_vel(&t->step[f]) * 1000 / 127 : -1, ICON_AUTO);
@@ -1249,6 +1250,23 @@ static void draw_columns(void)
         if ((act_cols() >> c) & 1u) {
             draw_act_column(c, d->label, VR_THEME, ICON_AUTO);
             continue;
+        }
+        if(cur_page()->graph==GR_STEPS && c==1u && poly_pending_len[song.sel]){
+            param_format(d,poly_pending_div[song.sel],val,&unit);
+            draw_column(1,"DIV*",val,unit,VR_LIVE,-1,param_icon(d,poly_pending_div[song.sel]));continue;
+        }
+        if(cur_page()->graph==GR_STEPS && c==0u && poly_pending_len[song.sel]&&!poly_meter[song.sel]){
+            fmt_int(val,poly_pending_len[song.sel]<=NSTEP?poly_pending_len[song.sel]:TSEL->p[P_SLEN]);
+            draw_column(0,"LENGTH*",val,"",VR_LIVE,-1,ICON_LENGTH);continue;
+        }
+        if(cur_page()->graph==GR_STEPS && c==0u && poly_meter[song.sel]){
+            uint32_t m=poly_meter[song.sel]-1u;
+            val[0]=(char)('0'+poly_num[m]/10);val[1]=(char)('0'+poly_num[m]%10);val[2]='/';val[3]=(char)('0'+poly_den[m]);val[4]=0;
+            draw_column(0,poly_pending_len[song.sel]?"LENGTH*":"LENGTH",val[0]=='0'?val+1:val,"",VR_LIVE,-1,ICON_LENGTH);continue;
+        }
+        if(cur_page()->graph==GR_STEPS && c==0u && chain_simple_mode && ((chain_simple_mask>>song.sel)&1u)){
+            fmt_int(val,(int32_t)chain_summary_total(song.sel));
+            draw_column(0,"LENGTH",val,"STEPS",VR_LIVE,-1,ICON_LENGTH);continue;
         }
         param_format(d, *vp, val, &unit);
         card_mot_of(vp);                                /* (a global: never) */
@@ -1631,7 +1649,17 @@ static void ui_draw(void)
         return;
     if (live_transpose.open) transpose_draw();
     else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && !name_on() && cur_page()->graph == GR_EVOLVE) evolve_draw();
-    else ui_draw_page(counting);
+    else if (!ui.home && !ui.menu && !ui.confirm && !ui.layer && !name_on() && cur_page()->graph == GR_CHAIN_SIMPLE) chain_simple_draw();
+    else {
+        __typeof__(ux) saved_palette=ux;
+        if(!ui.home&&!ui.menu&&!ui.confirm&&!ui.layer&&chain_simple_mode&&((chain_simple_mask>>song.sel)&1u)&&(cur_page()->graph==GR_ROLL||cur_page()->graph==GR_BAR)){
+            uint16_t c=chain_simple_color(lists.cur[song.sel]);
+            ux.theme=ux.accent=ux.trk[song.sel]=c;
+            ux.bg=ux_mix(ux.bg,c,8);ux.surf=ux_mix(ux.bg,c,10);
+            ux.sel=ux_mix(ux.bg,c,35);ux.tint=ux_mix(ux.bg,c,18);ux.gen+=1u+(lists.cur[song.sel]&3u);
+        }
+        ui_draw_page(counting);ux=saved_palette;
+    }
     scr_shown();
 }
 static void ui_draw_page(uint32_t counting)
@@ -1729,3 +1757,4 @@ static void ui_draw_page(uint32_t counting)
     draw_foot();
     ui.force = 0;
 }
+

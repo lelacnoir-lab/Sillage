@@ -1,0 +1,32 @@
+{
+  "result": "Native build passed",
+  "version": "Sillage 3.8",
+  "identity": "FM-1_946380",
+  "firmware_sha256": "1b121d74d4b0916a69f4a4576b8e48ec870f1398113818c65ab48947b83ee112",
+  "memory": {
+    "flash": {
+      "used": 580900,
+      "free": 664
+    },
+    "main_ram": {
+      "used": 94124,
+      "free": 84
+    },
+    "ram_code_undo": {
+      "used": 31436,
+      "free": 1076
+    },
+    "pool": {
+      "used": 351780,
+      "free_above_8192_reserve": 476
+    },
+    "loader_bytes": 7247
+  },
+  "hardware_cpu": "Not measured for 3.8; physical test required",
+  "rollback_sha256": "b05ec329a7d3c21ca433c7c3f77fdcd4cf31f97afd7709cf08457cd8eb1b1410",
+  "source_files_verified": 296,
+  "public_upload": false,
+  "frozen": true,
+  "live_jam_included": true,
+  "known_issue": "WT with Juno insert plus global chorus may overload on hardware; no CPU fix claimed"
+}

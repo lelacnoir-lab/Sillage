@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+# Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃ¼gelton Instruments
 """Build the main-loop code for size (build.py): the functions defined in SIZE_FILES get LLVM's
 minsize (about -Oz) while everything else (the sound, render and ISR code, the flash and OTA code,
 the main loop) keeps -Os. The JieLi clang 4 has no '#pragma clang attribute' and its minsize
@@ -10,6 +10,7 @@ optimizer, this script adds 'minsize' to those definitions, and the IR is then c
 helper that only one of GIANTS calls also gets 'noinline' (giant_helpers).
   size_fns.py IN.ll OUT.ll"""
 import re
+import os
 import sys
 from pathlib import Path
 
@@ -23,7 +24,7 @@ SIZE_FILES = ["ui.c", "favorites.c", "menu_items.c", "icons.c", "ui_graph.c", "u
               "editor.c", "editor_preferences.c", "editor_backup.c", "editor_menu.c", "console.c",
               "usb.c", "midi_uart.c", "midi_control.c", "midi_clock.c", "seq.c", "chord.c", "motion.c",
               "panel.c", "lcd.c", "gfx.c", "ota.c", "ota_hw.c", "up_fm6.c", "slice_store.c", "params.c", "editor_fm6.c",
-              "ui_layer.c", "ui_name.c", "ui_slice.c", "ui_events.c", "main.c", "libc.c", "storage_hw.c", "engines.c", "fm4_convert.c",
+              "chain_simple.c", "ui_layer.c", "ui_name.c", "ui_slice.c", "ui_events.c", "main.c", "libc.c", "storage_hw.c", "engines.c", "fm4_convert.c",
               # (Skiff) its own main-loop files: the cards, the page graphs, the themes, FM6 LAB, DRUM-X's pages, HOME,
               # TAKES, SEQ TOOLS, the pool and its editor commands (what an interrupt reaches of them stays -Os)
               "ui_blocks.c", "ui_pgraph.c", "ui_crypt.c", "ui_neon.c", "ui_quark.c", "ui_fm6.c", "ui_dx.c", "ui_home.c",
@@ -99,6 +100,14 @@ def main(src, dst):
     isr = isr_reach(ir)
     names, hit = size_names() - isr, set()
     out = giant_helpers(ir) & names
+    bodies={m.group(1):m.group(2) for m in IR_BODY.finditer(ir)}
+    broad=os.environ.get('SILLAGE_UI_COMPACT')=='broad'
+    for fn,body in bodies.items():
+        if fn not in names or fn in KEEP_INLINE:continue
+        lines=len(body.splitlines())
+        if ((fn.startswith(('chain_simple_','chain_overview_','chain_summary_','bar_')) and lines>40)
+            or (broad and lines>80)):
+            out.add(fn)
 
     def mark(m):
         if m.group(2) not in names:

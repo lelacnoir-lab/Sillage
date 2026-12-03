@@ -18,7 +18,7 @@ static const uint8_t LDR_FONT[sizeof LDR_CH - 1u][7] = {         /* rows, bit 4 
     {0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}, {0x11, 0x11, 0x11, 0x15, 0x15, 0x15, 0x0A},   /* U W */
 };
 #define LDR_INK 0xFFFFu
-#define LDR_TITLE 0x2616u                /* teal, #22C3B4: calm (the orange read as an error) */
+#define LDR_TITLE 0xF60Du                /* Sillage warm gold, RGB565 from #F5C069 */
 #define LDR_BAR 0x2616u                  /* teal, #22C3B4 */
 #define LDR_DIM 0x2104u                  /* the bar's track */
 #define LDR_BAR_X 20u
@@ -61,8 +61,8 @@ static void ldr_lines(const char *a, const char *b, const char *c)   /* the thre
 static void ldr_screen(void)
 {
     lcd_init();                                     /* (the panel cleared, on) */
-    ldr_text(70, 3, LDR_TITLE, "UPDATE MODE");
-    ldr_lines("WAITING FOR THE", "SKIFF INSTALLER", "KEEP USB CONNECTED");   /* (an install on its way, or one cut
+    ldr_text(70, 2, LDR_TITLE, "SILLAGE INSTALL");
+    ldr_lines("WAITING FOR THE", "SILLAGE INSTALLER", "KEEP USB CONNECTED");   /* (an install on its way, or one cut
                                                                               * off: words for both, no alarm) */
     lcd_sync();
 }
@@ -72,7 +72,7 @@ static void ldr_bar(uint32_t done, uint32_t total)
 {
     uint32_t w = done * LDR_BAR_W / total;          /* (the app area: below 2^32 / 200) */
     if (!ldr_writing || w < ldr_bar_w) {            /* a write starts (again) */
-        ldr_lines("WRITING", "DO NOT SWITCH OFF", "");
+        ldr_lines("INSTALLING SILLAGE", "KEEP USB CONNECTED", "DO NOT SWITCH OFF");
         lcd_fill(LDR_BAR_X, LDR_BAR_Y, LDR_BAR_W, 8, LDR_DIM);
         ldr_bar_w = 0;
         ldr_writing = 1;
@@ -85,7 +85,7 @@ static void ldr_bar(uint32_t done, uint32_t total)
 }
 static void ldr_failed(void)                        /* a session that wrote nothing or stopped: the way out */
 {
-    ldr_lines("UPDATE FAILED", "INSTALL AGAIN WITH", "THE SKIFF INSTALLER");
+    ldr_lines("UPDATE FAILED", "INSTALL AGAIN WITH", "SILLAGE INSTALLER");
     lcd_fill(LDR_BAR_X, LDR_BAR_Y, LDR_BAR_W, 8, 0);
     lcd_sync();
     ldr_writing = 0;

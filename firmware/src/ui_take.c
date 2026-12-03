@@ -406,6 +406,7 @@ static void fr_render(void)
     fm1_irq_off();                                      /* the audio ISR must not see half a pattern */
     memcpy(t->step, tmp, sizeof tmp);                   /* (own: the same 1..LEN again; past LEN: empty) */
     fm1_irq_on();
+    poly_meter[trk_index(t)]=0;
     t->p[P_SLEN] = (int16_t)len;
     t->p[P_SDIV] = (int16_t)(FR_BARS[fr.bi] >= 8u ? 1 : 2);   /* (N_DIV: 1/8, 1/16) */
     t->seq_active = 1;

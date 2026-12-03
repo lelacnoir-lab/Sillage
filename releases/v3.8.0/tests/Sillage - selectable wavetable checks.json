@@ -1,0 +1,75 @@
+{
+  "result": "PASS",
+  "banks": [
+    "DIGITAL",
+    "VOCAL",
+    "GLASS",
+    "SPECTRAL",
+    "STRINGS"
+  ],
+  "framesPerBank": 4,
+  "pointsPerFrame": 256,
+  "tableBytes": 12800,
+  "voiceBytes": 88,
+  "trackBytes": 2820,
+  "sharedEngineBytes": 56160,
+  "bankDifferences": [
+    {
+      "a": 0,
+      "b": 1,
+      "rms": 5760.813727311555
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "rms": 5499.759110136666
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "rms": 3634.7743734781875
+    },
+    {
+      "a": 0,
+      "b": 4,
+      "rms": 8905.462126993327
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "rms": 5858.8224839499535
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "rms": 5174.88244507182
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "rms": 5845.06054522481
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "rms": 4044.0468032498093
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "rms": 7562.679020350113
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "rms": 6973.974056772168
+    }
+  ],
+  "heldChordBankSwitching": {
+    "peak": 0.26728999614715576,
+    "finite": true
+  },
+  "favoritesMetadataPreserved": true,
+  "projectBankPositionPersistence": true,
+  "scope": "Local WebAssembly prototype; native FM-1 memory and CPU not yet measured"
+}

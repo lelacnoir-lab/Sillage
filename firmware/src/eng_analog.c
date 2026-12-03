@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃƒÆ’Ã‚Â¼gelton Instruments */
 /* ANALOG: two band-limited oscillators (saw / square / tri / sine / PWM),
  * noise, drive and a trapezoidal low-pass.
  * (Skiff 1.3, from Felucca 1.5) WAVE SYNC and SUB (appended: WAVE 0..4 play as they always did; firmware before reads
@@ -172,6 +172,7 @@ static void analog_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         analog_osc(t, v, out, n, m);
 }
 
+#define SILLAGE_3256_ANALOG_BASE 98u
 static const preset_t ANALOG_PRESETS[] = {
     {"SAW LEAD", {0, 12, 64, 0, 90, 30, 10, 64}, {4, 70, 100, 50}, 20, 1, FX(0, 10, 45, 30), TAG(PT_LEAD)},
     {"SOFT PAD", {0, 20, 64, 4, 60, 10, 0, 32}, {80, 90, 110, 95}, 10, 0, FX(0, 60, 20, 70), TAG(PT_PAD)},
@@ -322,6 +323,7 @@ static const preset_t ANALOG_PRESETS[] = {
     {"VA DRY TINES", {3, 4, 49, 0, 85, 21, 4, 69}, {0, 76, 36, 38}, 22, 0, FX(0, 0, 0, 0), TAG(PT_KEYS)},
     {"VA WOOD PICK", {2, 4, 49, 0, 74, 21, 4, 69}, {0, 49, 0, 29}, 45, 0, FX(0, 0, 0, 0), TAG(PT_PLUCK)},
     {"VA DUB ALARM", {5, 4, 49, 0, 48, 21, 4, 69}, {4, 74, 86, 42}, 54, 0, FX(0, 0, 0, 9), TAG(PT_FX)},
+#include "sillage_3256_analog.inc"
 };
 
 static const engine_t ENG_ANALOG = {

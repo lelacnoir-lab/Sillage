@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃƒÆ’Ã‚Â¼gelton Instruments */
 /* Parameter descriptors, formatting and the page table. */
 static const char *const N_LWAVE[] = {"SIN", "TRI", "SAW", "SQR", "S&H"};
 static const char *const N_AMODE[] = {"OFF", "UP", "DN", "UPDN", "RND", "ORD", "REPEAT",   /* (append-only: seq.c AM_*) */
@@ -101,6 +101,9 @@ static const char *const N_ENGNAME[] = {"ANALOG", FELUCCA_FM4 ? "DIGITAL" : "-",
 #include "track_eq_table.h"
 
 static const param_desc_t TP[P_COUNT] = {
+    [P_WT_SUB] = PD("SUB", F_PCT, 0, 127, 0),
+    [P_WT_FOLD] = PD("FOLD", F_PCT, 0, 127, 0),
+    [P_WT_DRIFT] = PD("DRIFT", F_PCT, 0, 127, 0),
     [P_LEVEL] = PD("LEVEL", F_DB, 0, 127, 104),
     [P_ATK] = PD("ATTACK", F_TIME, 0, 127, 10),
     [P_DEC] = PD("DECAY", F_TIME, 0, 127, 70),
@@ -431,6 +434,10 @@ static void param_format(const param_desc_t *d, int32_t v, char *val, const char
         }
         break;
     }
+    case F_WTRATE:
+        if(v<0){static const char *const names[]={"4BAR","2BAR","1/1","1/2","1/4","1/8","8T","1/16","16T","1/32"};
+            str_cpy(val,names[clamp(-v-1,0,9)],6);*unit="SYNC";fmt_named=1;break;}
+        /* Nonnegative values retain the original Hz mapping. */
     case F_LFOHZ: {
         uint32_t h = LFO_HZ_X100[v & 127];
         if (h < 1000u)
@@ -574,7 +581,7 @@ enum { GR_NONE, GR_ADSR, GR_LFO, GR_STEPS, GR_ARP, GR_SCALE, GR_FX, GR_ROLL, GR_
        GR_SMIX,                    /* (Skiff, #21) EDIT > SAMPLES: a user sample's LEVEL, REVERB, DELAY (ui.c smx_zone) */
        GR_LMIX,                    /* (2.0, #36, the user's pick 1A) EDIT > LANE MIX: a kit's lane levels and pans */
        GR_FOLLOW,                  /* (2.1) SCL > FOLLOW: the chord it follows, as CHORD's (ui_graph.c graph_follow) */
-       GR_FXDLY, GR_FXREV, GR_PRESET_INIT, GR_TRACK_EQ, GR_FINAL_MASTER, GR_BAR, GR_EVOLVE };
+       GR_FXDLY, GR_FXREV, GR_PRESET_INIT, GR_TRACK_EQ, GR_FINAL_MASTER, GR_BAR, GR_EVOLVE, GR_CHAIN_SIMPLE };
 
 typedef struct {
     const char *title;
@@ -594,24 +601,25 @@ static const page_t PAGES[] = {
                                                                                * ENV SYNC, ENV DEST's of before */
     {"MOD", FAM_LFO, SC_TRACK, GR_MOD, {0xFF, P_M1SRC, P_M1DST, P_M1AMT}},   /* KNOB 1: the route (mod_ui_route; (2.0,
                                                                          * D 1A) LFO DEST and ENV DEST are its first 7) */
-    {"FX MIX", FAM_FX, SC_TRACK, GR_FX, {P_DIST, P_CHOR, P_DLY, P_REV}},
-    {"REVERB 2", FAM_FX, SC_TRACK, GR_NONE, {P_REV_TONE, P_REV_LOW, 0xFF, 0xFF}},
-    {"DRIVE", FAM_FX, SC_TRACK, GR_DRIVE, {P_DIST, P_DTYPE, P_DTONE, 0xFF}},   /* (Skiff phase 9) DIST's TYPE, TONE */
-    {"INSERT FX", FAM_FX, SC_TRACK, GR_INS, {P_ITYPE, P_IA, P_IB, P_IC}},   /* (1.3, from Felucca 1.5) the track's INSERT;
-                                                                          * (2.5) PRESETS: its MIX (INSERT 2 before) */
+    /* FX navigation: track processing, track sends, then shared bus settings.
+     * DELAY/REVERB GLOBAL retain the selected track send on K1. */
+    {"INSERT FX", FAM_FX, SC_TRACK, GR_INS, {P_ITYPE, P_IA, P_IB, P_IC}},
+    {"DRIVE", FAM_FX, SC_TRACK, GR_DRIVE, {P_DIST, P_DTYPE, P_DTONE, 0xFF}},
     {"SLICER", FAM_FX, SC_TRACK, GR_SLCR, {P_SLCR, P_SLPAT, P_SLRATE, P_SLDEPTH}},
-    {"DUCK", FAM_FX, SC_TRACK, GR_DUCK, {P_DKSRC, P_DKAMT, P_DKREL, 0xFF}},   /* (Skiff) ducking (duck.c) */
+    {"DUCK", FAM_FX, SC_TRACK, GR_DUCK, {P_DKSRC, P_DKAMT, P_DKREL, 0xFF}},
     {"EQ GAIN", FAM_FX, SC_TRACK, GR_TRACK_EQ, {P_EQ_G0, P_EQ_G1, P_EQ_G2, P_EQ_G3}},
     {"EQ FREQ", FAM_FX, SC_TRACK, GR_TRACK_EQ, {P_EQ_F0, P_EQ_F1, P_EQ_F2, P_EQ_F3}},
-    {"DELAY", FAM_FX, SC_TRACK, GR_FXDLY, {P_DLY, G_DTIME, G_DFDBK, G_DCOLOR}},   /* (2.5) the track's SEND, then GLO >
-                                                                          * DELAY's (page_desc); PRESETS: MODE */
-    {"REVERB", FAM_FX, SC_TRACK, GR_FXREV, {P_REV, G_RTYPE, G_RSIZE, G_RDAMP}},  /* (2.5) .. GLO > REVERB's */
+    {"FX MIX", FAM_FX, SC_TRACK, GR_FX, {P_DIST, P_CHOR, P_DLY, P_REV}},
+    {"REVERB SEND TONE", FAM_FX, SC_TRACK, GR_NONE, {P_REV_TONE, P_REV_LOW, 0xFF, 0xFF}},
+    {"DELAY GLOBAL", FAM_FX, SC_TRACK, GR_FXDLY, {P_DLY, G_DTIME, G_DFDBK, G_DCOLOR}},
+    {"REVERB GLOBAL", FAM_FX, SC_TRACK, GR_FXREV, {P_REV, G_RTYPE, G_RSIZE, G_RDAMP}},
     {"SCALE", FAM_SCL, SC_TRACK, GR_SCALE, {P_ROOT, P_SCALE, P_QUANT, P_TRANS}},   /* ((#8) was SCL) */
     {"CHORD", FAM_SCL, SC_TRACK, GR_CHORD, {P_CHRD, P_VOIC, P_STRUM, P_SDIR}},   /* SEL again: the chord keys (chord.c);
                                                                           * (2.5) STRUM, its DIR (voice.c) */
     {"FOLLOW", FAM_SCL, SC_TRACK, GR_FOLLOW, {P_FOLLOW, P_FMODE, P_FNOTE, 0xFF}},   /* (2.1) again: the chord follow */
     {"EDIT 1", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E0, P_E1, P_E2, P_E3}},
     {"EDIT 2", FAM_EDIT, SC_ENGINE, GR_NONE, {P_E4, P_E5, P_E6, P_E7}},
+    {"WAVE SHAPE", FAM_EDIT, SC_TRACK, GR_NONE, {P_WT_SUB, P_WT_FOLD, P_E7, 0xFF}},
     {"OPERATOR", FAM_EDIT, SC_TRACK, GR_FMOP, {0xFF, 0xFF, 0xFF, 0xFF}},   /* (FM6 LAB) FM6 only: an operator's values */
     {"ALL OPS", FAM_EDIT, SC_TRACK, GR_FMALL, {0xFF, 0xFF, 0xFF, 0xFF}},   /* (FM6 LAB) FM6 only: the voice's (ui_fm6.c) */
     {"LANES", FAM_EDIT, SC_TRACK, GR_LANES, {0xFF, 0xFF, 0xFF, 0xFF}},   /* DRUM only: LANE, its LEVEL TUNE DECAY
@@ -651,6 +659,7 @@ static const page_t PAGES[] = {
     {"BAR", FAM_SEQ, SC_TRACK, GR_BAR, {0xFF, 0xFF, 0xFF, 0xFF}},
     {"FEEL", FAM_SEQ, SC_STEP, GR_FEEL, {0xFF, 0xFF, 0xFF, 0xFF}},
     {"EVOLVE", FAM_SEQ, SC_TRACK, GR_EVOLVE, {0xFF, 0xFF, 0xFF, 0xFF}},
+    {"CHAIN", FAM_SEQ, SC_TRACK, GR_CHAIN_SIMPLE, {0xFF, 0xFF, 0xFF, 0xFF}},
     {"PATTERN", FAM_SEQ, SC_TRACK, GR_STEPS, {P_SLEN, P_SDIV, P_SSWING, P_SGATE}},   /* (2.0) PRESETS: the track's DIR */
     {"GROOVE", FAM_SEQ, SC_TRACK, GR_NONE, {P_GROOVE_HUMAN, P_GROOVE_ACCENT, P_GROOVE_TIMING, P_GROOVE_VELOCITY}},
     {"GROOVE 2", FAM_SEQ, SC_TRACK, GR_NONE, {P_GROOVE_DECAY, 0xFF, 0xFF, 0xFF}},

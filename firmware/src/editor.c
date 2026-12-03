@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃ¼gelton Instruments */
 /* Editor protocol: SysEx for the web editor (web/EDITOR_PROTOCOL.md; v2 = user presets + live sync,
  * v3 = four tracks (Skiff phase 6: six, INFO's NTRK): the v1 / v2 commands act on the selected track, cmds 27-30
  * reach any track;
@@ -26,7 +26,7 @@ enum { ED_SMP_MIX = 81 };                             /* (Skiff, #21) a user slo
 
 /* ED_NAMES must fit every name and the two page titles in one reply. */
 static uint8_t ed_out[7 + 100 * 13 + 2 * 9 + 1] __attribute__((section(".pool")));
-_Static_assert(NELEM(ANALOG_PRESETS) <= 100 && NELEM(FM6_PRESETS) <= 100, "preset names reply capacity");
+_Static_assert(NELEM(ANALOG_PRESETS) <= 100 && NELEM(FM6_PRESETS) <= 100 && NELEM(TRIO_PRESETS) <= 100, "preset names reply capacity");
 static uint32_t ed_n;
 
 static void ed_begin(uint32_t cmd)

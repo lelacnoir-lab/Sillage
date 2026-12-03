@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+# Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃ¼gelton Instruments
 """Build the SAMPLER engine's sample sets from WAV files into a C header.
 
 Samples are stored as IMA ADPCM (4 bit) at their native rate; loop points
@@ -472,3 +472,5 @@ def main(out):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    from compact_sillage_3256_samples import compact
+    compact(sys.argv[1])

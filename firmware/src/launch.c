@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+static uint8_t chain_simple_mask; /* shared with UI; timing stays track-wide for owned parts */
 /* Skiff: live pattern switching (DESIGN.md: the PERFORM layer, SAVE > PATTERNS). While playing, the main loop stages a
  * pattern from the bank for a track (bank.c bank_switch: launch_q, its steps, LEN DIV SWING GATE DIR, its automation and
  * locks) and arms it; the audio ISR swaps it in on a step boundary, at its launch point (the PERFORM layer's
@@ -155,11 +156,13 @@ static __attribute__((noinline)) void launch_swap(track_t *t)
             q->step[i] = s;
         }
         for (i = 0; i < 5u; i++) {
+            if(i && ((chain_simple_mask>>k)&1u))continue;
             int16_t v = t->p[LAUNCH_TIME[i]];
             t->p[LAUNCH_TIME[i]] = q->time[i];
             q->time[i] = v;
         }
     }
+    if(poly_live_len[k])t->p[P_SLEN]=poly_live_len[k];
     if (q->snd)
         esnd_put(t, &esnd[k]);                     /* ((2.0, #30) the entry's sound) */
     t->rat_left = 0;

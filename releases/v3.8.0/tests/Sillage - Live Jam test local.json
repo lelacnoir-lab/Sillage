@@ -1,0 +1,20 @@
+{
+  "status": "Simulation updated",
+  "features": [
+    "LIVE JAM heading",
+    "Algorithm selects T1-T8",
+    "K1-K3 selected-track sound parameters",
+    "WT position cutoff resonance",
+    "K4 selected-track volume",
+    "selected track preset and engine footer",
+    "Algorithm choose track hint",
+    "OCT- undo disabled in this layer"
+  ],
+  "tests": "Latched GLO, sound knobs and volume isolation T1-T8 passed",
+  "native_zip_updated": true,
+  "public_upload": false,
+  "poster": "Sillage - coming soon - Latched GLO.png",
+  "poster_heading": "LATCHED GLO",
+  "poster_copy": "Mute and unmute tracks. Select a track and shape its sound.",
+  "included_in_final_38": true
+}

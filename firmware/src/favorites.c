@@ -11,8 +11,9 @@ static int favorite_has(uint32_t engine, uint32_t preset)
 {
     if (engine == NENGINES)
         return preset < UP_SLOTS && ((favorites.user >> preset) & 1u);
-    return engine < NENGINES && engine < 16u && preset < 256u &&
-        ((favorites.factory[engine][preset / 8u] >> (preset % 8u)) & 1u);
+    uint32_t pos=preset+(engine==ENGI_WAVETABLE?64u:0u);
+    return engine < NENGINES && engine < 16u && preset < 256u && pos<256u &&
+        ((favorites.factory[engine][pos / 8u] >> (pos % 8u)) & 1u);
 }
 static int favorite_set(uint32_t engine, uint32_t preset, int on)
 {
@@ -23,6 +24,8 @@ static int favorite_set(uint32_t engine, uint32_t preset, int on)
         if (on) favorites.user |= 1u << preset;
         else favorites.user &= ~(1u << preset);
     } else {
+        /* Preserve row15[0..4]: restore_slot uses those reserved bytes. */
+        preset+=engine==ENGI_WAVETABLE?64u:0u;if(preset>=256u)return 0;
         uint8_t *b = &favorites.factory[engine][preset / 8u];
         if (on) *b |= (uint8_t)(1u << (preset % 8u));
         else *b &= (uint8_t)~(1u << (preset % 8u));

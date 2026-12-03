@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃ¼gelton Instruments */
 /* TRIO: three oscillators with ring modulation and hard sync into a 12 dB/oct multimode
  * filter, in the style of the sound chips of early 8-bit home computers. Felucca's own design.
  *
@@ -391,6 +391,7 @@ static const preset_t TRIO_PRESETS[] = {
     {"TRI METAL CL", {9, 12, 7, 0, 2, 71, 45, 63}, {68, 100, 90, 100}, 54, 0, FX(6, 0, 12, 15), TAG(PT_FX)},
     {"TRI AIR LIFT", {6, -7, 0, 21, 3, 38, 53, 75}, {105, 95, 98, 113}, 54, 0, FX(0, 0, 18, 18), TAG(PT_FX)},
     {"TRI PULSE OR", {3, 7, -12, 8, 0, 60, 61, 87}, {8, 49, 54, 61}, 54, 0, FX(3, 0, 24, 21), TAG(PT_FX)},
+#include "sillage_3256_trio.inc"
 };
 
 static const engine_t ENG_TRIO = {

@@ -1,0 +1,24 @@
+{
+  "result": "PASS",
+  "zeroBitExactPresets": 6,
+  "filterK4": true,
+  "independentVoices": [
+    14487,
+    2484,
+    -13037,
+    -10093
+  ],
+  "laterVoices": [
+    4696,
+    -12304,
+    -10539,
+    7505
+  ],
+  "maxCentsApprox": 24.3,
+  "persistence": true,
+  "voiceBytes": 88,
+  "trackBytes": 2820,
+  "sharedEngineBytes": 56160,
+  "waveBytes": 12800,
+  "nativeCPU": "Not measured"
+}

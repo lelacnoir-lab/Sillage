@@ -1,5 +1,68 @@
-# Sillage V3 — Manuel de référence
+# Sillage 3.8 — Prise en main et manuel de référence
 
+Groovebox pour M-VAVE FM-1, par T-TAURI, basée sur Skiff et Felucca.
+8 pistes librement assignables ; jusqu'à 256 pas par piste en quatre parties de 64 ; 448 presets de la banque précédente plus 6 presets WAVETABLE, soit 454 sons.
+
+Cette livraison locale réunit les parties A-B-C-D, la polymétrie, GLO verrouillable et le nouveau WAVETABLE. Le dernier ZIP WAVETABLE sans synchro ni DRIFT a été validé par Anthony sur son FM-1. La compilation 3.8 ajoute des fonctions : sa charge CPU et sa stabilité doivent encore être vérifiées sur l'appareil. Aucune publication GitHub ou Firmware Hub n'est réalisée par ce paquet.
+
+## Prise en main rapide
+
+1. Sélectionne T1 à T8 avec ALGORITHM. Sur HOME, PRESETS parcourt les sons.
+2. Pour essayer le nouveau moteur, charge un preset WT, ou ouvre EDIT → PRESET INIT, choisis WAVETABLE avec K1, puis appuie sur EDIT.
+3. SELECT ou EDIT parcourt WAVETABLE, FILTER et WAVE SHAPE. Les knobs règlent les cartes affichées. Monte DEPTH pour entendre le mouvement de POSITION.
+4. SEQ → NOTES édite la partie courante. Dans CHAIN / LIVE RECORD, K1 à K4 activent les parties A à D, à l'arrêt. Quatre parties de 64 donnent 256 pas.
+5. Termine le parcours de création par SAVE SOUND puis OCT+ pour choisir un emplacement utilisateur et un nom. SAVE → PROJECT conserve le morceau.
+6. Sauvegarde tes données avant installation et conserve le dossier de retour. Commence le test physique avec une piste WAVETABLE seule, puis des accords, puis un morceau complet.
+
+## WAVETABLE — les trois pages
+
+| Page | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- |
+| WAVETABLE | TABLE | POSITION | RATE | DEPTH |
+| FILTER | CUTOFF | RES | DRIVE | DRIFT |
+| WAVE SHAPE | SUB | FOLD | ENV | libre |
+
+### Tables et mouvement
+
+TABLE propose DIGITAL, VOCAL, GLASS, SPECTRAL et STRINGS. Ce sont cinq banques originales de quatre formes interpolées, avec une version limitée en harmoniques pour les aigus. Elles ne contiennent pas de tables commerciales copiées. STRINGS donne une couleur de cordes, sans reproduire une machine à cordes complète.
+
+POSITION balaie les formes d'une banque. RATE fixe la vitesse du mouvement et DEPTH son amplitude. Pour écouter le caractère d'une table sans mouvement automatique, mets DEPTH à zéro et tourne POSITION sur une note ou un accord tenu.
+
+RATE reste en Hertz sur sa plage habituelle. En tournant K3 sous son minimum, tu entres dans les divisions SYNC : 4BAR, 2BAR, 1/1, 1/2, 1/4, 1/8, 8T, 1/16, 16T, 1/32. Remonte pour revenir aux Hertz. Une division correspond à un cycle complet de modulation. Les valeurs T sont des triolets ; 1/1 représente quatre temps de noire. La vitesse suit le tempo utilisé par le moteur, y compris le tempo mesuré d'une horloge MIDI externe lorsqu'il est disponible. La modulation synchronisée est commune aux voix d'une piste et se réinitialise au démarrage du transport ; la vitesse libre reste propre aux voix.
+
+### Filtre, caractère et accordage
+
+CUTOFF fixe la fréquence du passe-bas, RES sa résonance et DRIVE sa saturation. DRIFT désaccorde lentement chaque voix, indépendamment de RATE. Sa courbe est progressive : environ ±6 cents à mi-course et ±24 cents au maximum. Commence vers 20–40 % pour rester discret ou 60–80 % pour l'entendre davantage. À zéro, le son correspond exactement à la version sans DRIFT dans les tests des six presets. DRIFT n'ajoute pas d'oscillateur ni de voix d'unison.
+
+SUB ajoute une sinusoïde une octave sous la note. FOLD replie légèrement la forme pour enrichir les harmoniques ; son intensité s'atténue dans les aigus. ENV règle l'influence de l'enveloppe sur POSITION, en positif ou négatif. Les réglages du son, y compris RATE/SYNC, SUB, FOLD et DRIFT, sont conservés par une sauvegarde de son ou de projet.
+
+Presets ajoutés : WT MORPH PAD, WT DIGI BASS, WT SILK LEAD, WT BELL PICK, WT VOX PAD et WT INIT. La banque précédente reste intacte ; les six ajouts ne rééquilibrent pas les familles à 64 sons chacune.
+
+## Parties A-B-C-D et longueur de séquence
+
+Une piste peut enchaîner une, deux, trois ou quatre parties. Chaque partie contient jusqu'à 64 pas : les totaux de 128, 192 et 256 supposent que toutes les parties font 64 pas. Avec une longueur plus courte, le total est la somme des parties actives.
+
+À l'arrêt, SEQ → CHAIN / LIVE RECORD : K1 à K4 activent A à D. Activer D active les parties précédentes. Réduire le nombre de parties masque les suivantes ; leurs réservations peuvent être rappelées pendant la session. Le contenu d'une partie existante n'est pas automatiquement étiré.
+
+SELECT et les appuis brefs sur SEQ parcourent les parties à l'arrêt, puis les autres pages. PRESETS déplace la sélection dans la partie et passe à la suivante lorsqu'il arrive au bout. Les parties ont des couleurs distinctes. Les outils BAR et CLEAR ALL PARTS indiquent la portée de l'action : partie/mesure, ou toutes les parties de la piste sélectionnée. L'effacement des huit pistes est une autre commande.
+
+Pendant PLAY, SELECT circule dans les deux sens sans arrêt de lecture. NOTES suit la partie jouée ; ouvrir cette page ne charge pas manuellement une autre partie. L'activation des parties reste réservée à l'arrêt. Enregistrement et automation suivent les parties actives ; les réglages de son et de groove concernent la piste. Les automations peuvent avoir un contenu différent dans chaque partie.
+
+La banque existante de 64 motifs est partagée entre les projets. Huit pistes avec quatre parties utilisent 32 motifs avant les copies de protection et autres données. 256 pas ne signifie pas une banque illimitée. Si la mémoire de motifs est pleine, ne supprime pas tes sauvegardes pour forcer une action.
+
+## Polymétrie et commandes live
+
+SEQ → PATTERN : K1 LENGTH choisit 1 à 64 pas par partie. En tournant sous 1 STEP, il propose les mesures compatibles : 3/4, 5/4, 7/4, 3/8, 5/8, 7/8, 9/8 et 11/8. K2 DIV ne propose que les combinaisons donnant un nombre entier de pas, dans la limite de 64 par partie. En sens inverse, changer DIV adapte la longueur à la mesure sélectionnée.
+
+Exemples : 5/4 en 1/16 = 20 pas par partie ; 7/8 en 1/16 = 14 pas. Cinq pas en 1/16 donnent 5/16, pas 5/4. Toutes les parties actives d'une piste partagent sa mesure et sa division. Les autres pistes gardent leurs propres longueurs. Le tempo est commun ; le métronome et les grilles globales ne deviennent pas huit horloges indépendantes.
+
+Pendant PLAY, LENGTH et DIV affichent un astérisque pour le choix en attente, appliqué en fin de mesure courante, ou en fin de boucle si elle est plus courte. Le contenu des notes n'est pas étiré ni réécrit. STOP mémorise les longueurs des parties ; SAVE PROJECT conserve le morceau. Les notes masquées par une réduction de longueur restent disponibles en rallongeant. Certaines opérations qui modifient structurellement la longueur reviennent au mode de longueur en pas.
+
+GLO s'ouvre et reste verrouillé par appui long, sous le titre LIVE JAM. ALGORITHM sélectionne T1 à T8. K1–K3 pilotent trois paramètres du moteur chargé ; K4 reste le volume de la piste sélectionnée. Pour WAVETABLE : POSITION, CUTOFF, RES, VOLUME. La piste, le nom du son et le moteur sont affichés en bas, avec ALGORITHM: CHOOSE TRACK. Un appui bref sur GLO ferme la couche. OCT− restaure les trois commandes sonores Live Jam des huit pistes, sauf les volumes. Les touches de mute, solo, ALL, FILL et TAP gardent leurs fonctions. La barre de progression reste plus épaisse.
+
+Les conditions de pas 1:2 / 1:4 restent comptées par passage de partie, pas par cycle A-B-C-D entier. FILL continue de concerner tous les événements du pas auquel sa condition est affectée.
+
+## Référence des autres fonctions
 
 ### Commandes de façade
 
@@ -15,7 +78,7 @@
 
 ### HOME et choix des sons
 
-HOME montre le son et la séquence de chaque piste. La piste sélectionnée affiche sa famille de son. Les pistes de batterie indiquent DRUM ou DRUM‑X. La vue spectre trace les fréquences et laisse brièvement une marque aux crêtes. À gauche du triangle, **V** indique les voix occupées et le budget disponible. À droite, **CPU** représente le temps consacré au calcul audio et son pic sur le matériel. L’aperçu Web affiche **CPU --**.
+HOME montre le son et la séquence de chaque piste. La piste sélectionnée affiche sa famille de son. Les pistes de batterie indiquent DRUM ou DRUM‑X. WAVETABLE s’ajoute aux moteurs ci-dessous. La vue spectre trace les fréquences et laisse brièvement une marque aux crêtes. À gauche du triangle, **V** indique les voix occupées et le budget disponible. À droite, **CPU** représente le temps consacré au calcul audio et son pic sur le matériel. L’aperçu Web affiche **CPU --**.
 
 Les familles couvrent les basses, leads, nappes, claviers, plucks, batteries et effets. Parmi les moteurs du sélecteur, **ANALOG** sert à la synthèse analogique virtuelle, **TRIO** aux timbres à plusieurs oscillateurs, **FM6** à la synthèse FM, **PHASE** au travail de la phase, **VOICE** aux formants et **GRAIN** aux textures granulaires. **SAMPLE** joue des sons échantillonnés, **SLICE** joue leurs découpes, et **DRUM / DRUM‑X** servent aux kits. Les pages EDIT s’adaptent au moteur chargé.
 
@@ -23,13 +86,13 @@ Les familles couvrent les basses, leads, nappes, claviers, plucks, batteries et 
 
 - **EDIT 1 / EDIT 2** donnent accès aux réglages propres au moteur. Selon le son, tu peux aussi trouver des pages d’opérateurs FM, de lanes de batterie ou de découpes de samples.
 - **VOICE** règle le mode de jeu, le glide et la priorité. **VOICE 2** propose ALLOC (rotation ou réutilisation des voix), DETUNE (désaccord en unison) et SPREAD (largeur stéréo).
-- **PRESET INIT** se trouve à la fin d’EDIT. Choisis le moteur sur K1, puis appuie sur EDIT pour ouvrir les pages du son initialisé. Le parcours de création se termine désormais par SAVE SOUND : OCT+ ouvre le choix de l’emplacement utilisateur et du nom. Voir le chapitre Sound Design V3 ci-dessous.
+- **PRESET INIT** se trouve à la fin d’EDIT. Choisis le moteur sur K1, puis appuie sur EDIT pour ouvrir les pages du son initialisé. Le parcours de création se termine désormais par SAVE SOUND : OCT+ ouvre le choix de l’emplacement utilisateur et du nom. Voir le chapitre Sound Design ci-dessous.
 - **ENV 1** règle l’évolution du niveau de la note. Attack fixe le temps de montée, Decay la descente vers le niveau Sustain, et Release l’extinction après la fin de la note.
 - **ENV 2** fournit une seconde courbe indépendante. Pour ouvrir le filtre rapidement sur une nappe à attaque lente, va dans **LFO → MOD**, choisis un routage avec K1, **ENV 2** comme source, **CUTOFF** comme destination, puis règle la quantité.
 - **LFO / LFO 2** règlent la vitesse, la forme, la phase, le fondu et les options de synchronisation ou de déclenchement. **MOD** relie une source de modulation à un paramètre.
 - **SEL** ouvre SCALE, CHORD et FOLLOW. SCALE définit la gamme et sa transposition, CHORD configure les accords et le strum, et FOLLOW règle le suivi entre pistes. La quantification de hauteur dans SCALE concerne les notes jouées. La quantisation de REC concerne leur placement dans le temps.
 
-### SEQ, REC et SONG
+### SEQ, REC et SONG — outils conservés
 
 | Page | Utilisation |
 | --- | --- |
@@ -37,9 +100,9 @@ Les familles couvrent les basses, leads, nappes, claviers, plucks, batteries et 
 | **BAR** | Édite une mesure de la piste sélectionnée. Voir les commandes ci-dessous. |
 | **FEEL** | Règle le comportement des pas, dont la probabilité et les répétitions ou flams selon la grille et le type de piste. |
 | **EVOLVE** | Ajoute des notes mélodiques temporaires dans la gamme. K1 quantité, K3 octave -1/0/+1, K4 durée. OCT− reset piste, OCT+ reset toutes les pistes. |
-| **PATTERN** | K1 longueur (jusqu’à 64 pas), K2 division, K3 swing, K4 gate. PRESETS règle le sens de lecture. |
+| **PATTERN** | K1 longueur par partie / mesure, K2 division compatible, K3 swing, K4 gate. PRESETS règle le sens de lecture. Voir les chapitres A-B-C-D et polymétrie. |
 | **GROOVE** | K1 Humanize, K2 Accent, K3 Timing, K4 Velocity. Les réglages sont propres à la piste. |
-| **GROOVE 2** | K1 ajoute des variations de decay. |
+| **GROOVE 2** | K1 ajoute des variations de decay sur les pistes de batterie. |
 | **AUTOMATION** | Consulte et édite les changements de paramètres enregistrés. Pour un verrou de paramètre, tiens un pas et tourne un potard compatible. |
 | **SONG** | Compose une liste d’entrées par piste. K1 sélectionne l’entrée, K2 choisit son contenu, K3 règle les répétitions et K4 règle le mode SONG. OCT+ valide la sélection affichée. ALGORITHM accède aux huit pistes. |
 
@@ -65,16 +128,17 @@ Si le pattern est utilisé par plusieurs entrées de **SONG**, utilise d’abord
 
 ### FX et mixeur GLO
 
-| Page FX | Réglages |
+| Ordre FX | Portée et réglages |
 | --- | --- |
-| **FX MIX** | K1 distorsion, K2 chorus, K3 envoi delay, K4 envoi réverb. |
-| **REVERB 2** | Tonalité et coupe-bas de l’envoi réverb de la piste. |
-| **DRIVE** | Quantité, type et tonalité de la distorsion. |
-| **INSERT FX** | K1 choisit l’effet de piste. Pour **Juno Chorus**, K2 sélectionne I ou II et K3 règle le dosage. |
-| **SLICER** | Active le découpage rythmique et règle le motif, la vitesse et la profondeur. Si une piste est hachée, vérifie cette page. |
-| **DUCK** | Choisis la piste de déclenchement, la profondeur et le relâchement. Exemple classique avec la basse comme piste traitée et le kick comme source. |
-| **EQ GAIN / EQ FREQ** | K1 à K4 correspondent aux graves, bas‑médiums, hauts‑médiums et aigus. La première page règle les gains et la seconde les fréquences. |
-| **DELAY / REVERB** | K1 dose l’envoi de la piste. K2 à K4 agissent sur le bus partagé. Pour le delay, il s’agit du temps, du feedback et de la couleur. Pour la réverb, du type, de la taille et du decay. |
+| INSERT FX | Effet de piste ; Juno Chorus I/II et dosage selon le type. |
+| DRIVE | Distorsion de piste, type et tonalité. |
+| SLICER | Découpage rythmique de la piste. |
+| DUCK | Piste de déclenchement, profondeur et relâchement. |
+| EQ GAIN puis EQ FREQ | Quatre gains puis quatre fréquences, de grave à aigu, par piste. |
+| FX MIX | Dosages distorsion, chorus, delay et réverb de la piste. |
+| REVERB SEND TONE | Tonalité et coupe-bas de l'envoi réverb de cette piste ; ce n'est pas un autre insert. |
+| DELAY GLOBAL | Envoi de la piste sur K1 ; les autres réglages agissent sur le bus partagé. |
+| REVERB GLOBAL | Envoi de la piste sur K1 ; type, taille et decay concernent le bus partagé. |
 
 Dans **GLO → MIXER**, les quatre potards règlent **LEVEL, PAN, REV SEND et DLY SEND** de la piste sélectionnée. Dans les pages **BUS GLOBAL**, les réglages concernent l’effet partagé. La réverb propose **Room, Spring, Hall et Stadium**. Le pré‑delay se trouve sur la deuxième page de réverb globale. Le delay global a son propre dosage MIX. Le chorus global est également réglable depuis GLO.
 
@@ -86,7 +150,7 @@ Maintiens HOME puis relâche pour ouvrir le menu. Choisis MIDI avec ALGORITHM et
 
 ### Mixeur live et PERFORM
 
-**GLO maintenu** ouvre le mixeur live. Les huit paires vont de gauche à droite. Tiens une **blanche** pour isoler sa piste. Appuie brièvement sur la **noire à sa droite** pour couper ou réactiver cette même piste. En tenant la noire, tu la coupes temporairement. **E5 = ALL** réactive les pistes mutées et annule les solos. **F5 = FILL** active le fill pendant l’appui. **G5 = TAP** sert à taper le tempo. Les quatre potards contrôlent les volumes des quatre pistes affichées. Tourne ALGORITHM pour déplacer cette fenêtre de T1–T4 jusqu’à T5–T8.
+**Un appui long sur GLO verrouille le mixeur live ouvert.** Un appui bref le ferme. Les huit paires vont de gauche à droite. Tiens une **blanche** pour isoler sa piste. Appuie brièvement sur la **noire à sa droite** pour couper ou réactiver cette même piste. En tenant la noire, tu la coupes temporairement. **E5 = ALL** réactive les pistes mutées et annule les solos. **F5 = FILL** active le fill pendant l’appui. **G5 = TAP** sert à taper le tempo. ALGORITHM choisit la piste T1 à T8. Les trois premiers knobs suivent les commandes principales de son moteur et K4 règle uniquement son volume. Pour WAVETABLE, ils deviennent POSITION, CUTOFF, RES, VOLUME. Les réglages restent en place en quittant la couche ; SAVE SOUND ou SAVE PROJECT permet de les conserver. Le bas de l’écran indique la piste, le son et le moteur, puis ALGORITHM: CHOOSE TRACK. OCT− restaure les trois commandes sonores Live Jam des huit pistes, sans modifier les volumes.
 
 **ARP maintenu** ouvre et verrouille PERFORM. **ARP + HOME** est un deuxième raccourci. Appuie brièvement sur HOME ou ARP pour fermer la vue. Un appui bref sur ARP depuis la vue normale ouvre les réglages d’arpégiateur de la piste. Les deux pages règlent notamment le mode, la division, les octaves, le gate, le swing, la probabilité et le maintien.
 
@@ -125,7 +189,7 @@ Pour importer un kick, ouvre l’éditeur Sillage dans Chrome ou Edge, relie le 
 | **USR** | Emplacement de samples utilisateur. |
 
 
-## Nouveautés V3 — Utilisation détaillée
+## Création et performance — utilisation détaillée
 
 ### Sound Design : créer, éditer puis sauver un son
 
@@ -144,7 +208,7 @@ Ouvre SEQ et tourne SELECT jusqu'à EVOLVE, après FEEL. ALGORITHM choisit une p
 | Commande | Action |
 | --- | --- |
 | K1 | Quantité de notes ajoutées, 0–100. Les ajouts occupent des pas libres et suivent la gamme sélectionnée. |
-| K2 | Non utilisé dans cette V3. |
+| K2 | Non utilisé dans cette version. |
 | K3 | Octave des prochains ajouts : -1, 0 ou +1. |
 | K4 | Durée des ajouts, de 5 à 100 % d'un pas ; valeur initiale 50 %. |
 | OCT− | RESET TRACK : retirer les ajouts de la piste sélectionnée. |
@@ -195,12 +259,27 @@ Le menu MIDI conserve les canaux T1 à T8, AUTO CHANNEL, MIDI IN, NOTES OUT, CC 
 | 91 / 93 / 94 | Réverb / chorus / delay |
 | 1 / 64 | Molette de modulation / sustain |
 
-Pour MIDI LEARN : MENU → MIDI → MIDI LEARN, OCT+ ; tourne le knob du paramètre sur le FM-1, puis le contrôle MIDI externe. Répète et termine avec OCT+. Dix affectations personnalisées sont disponibles. Un CC appris vise un paramètre d'une piste précise et supplante son affectation standard. OCT− efface l'affectation du paramètre choisi ; LEARN CLEAR efface l'ensemble. Les réglages d'apprentissage sont conservés dans les paramètres. Cela ne signifie pas que tous les paramètres ont simultanément un CC standard. Le pitch bend reçu pour jouer n'est pas enregistré comme automation de molette dans cette V3.
+Pour MIDI LEARN : MENU → MIDI → MIDI LEARN, OCT+ ; tourne le knob du paramètre sur le FM-1, puis le contrôle MIDI externe. Répète et termine avec OCT+. Dix affectations personnalisées sont disponibles. Un CC appris vise un paramètre d'une piste précise et supplante son affectation standard. OCT− efface l'affectation du paramètre choisi ; LEARN CLEAR efface l'ensemble. Les réglages d'apprentissage sont conservés dans les paramètres. Cela ne signifie pas que tous les paramètres ont simultanément un CC standard. Le pitch bend reçu pour jouer n'est pas enregistré comme automation de molette dans cette version.
 
 Dans l'éditeur web, FM6 → Import SysEx ouvre un fichier DX7 .syx mono-son ou une banque de 32 sons. Sélectionne un son, envoie-le à une piste puis sauvegarde-le en preset utilisateur pour le conserver. La banque importée est parcourue dans l'éditeur ; il n'existe pas de banque DX7 complète réservée dans le firmware. Le transfert et la conservation après redémarrage doivent être confirmés sur le matériel utilisé.
 
-## Version et limites
+## Samples, éditeur et compatibilité 3.8
 
-Nom public : **Sillage V3**. Le firmware distribué à l'identique affiche encore **Sillage V3 beta 1**, identité USB **FM-1_946301**. Les huit pistes restent limitées à 64 pas chacune. 128 pas, Bluetooth MIDI, enregistrement du pitch bend, signatures rythmiques indépendantes et Fill par instrument ne sont pas des nouveautés livrées.
+Le piano d'usine reste présent et alimente encore 13 presets SAMPLE et 19 presets GRAIN. Son remplacement par FM6 a seulement été discuté. Les samples flûte et sax avaient été retirés dans la branche 3.256 ; les 41 presets correspondants ont été recréés avec ANALOG/TRIO. Les anciens projets personnalisés dépendant de ces sources ne retrouveront pas leur timbre original.
 
-Le traitement de réverb de la base 2.2 est conservé. Une compilation réussie et une démonstration web ne certifient pas la charge CPU ni la stabilité du FM-1. La zone RAM principale ne garde que 388 octets libres dans cette compilation. Sauvegarde projets, presets et samples avant installation ; les versions précédentes restent accessibles sur GitHub.
+USR1 à USR3 restent dans leurs partitions dédiées de 80 Kio par emplacement, en-têtes compris. La petite marge RAM du programme n'est pas leur espace de stockage. Le ZIP n'augmente pas la taille de ces partitions.
+
+Ouvre Web/editor.html dans Chrome ou Edge, connecte le FM-1 et autorise MIDI/SysEx. L'éditeur lit les moteurs et leurs paramètres sur l'appareil ; la version locale reconnaît le RATE Hz/SYNC du WAVETABLE et regroupe ses commandes. Les bibliothèques et la comparaison A/B restent disponibles. La comparaison A/B ne sauvegarde pas automatiquement en flash.
+
+L'éditeur de séquence travaille sur la partie de 64 pas actuellement chargée, pas sur une grille unique de 256 pas. Crée et navigue les parties A-B-C-D sur le FM-1 ; ne suppose pas qu'un export de patch simple contient l'ensemble du morceau. Sauvegarde le projet et les données de l'appareil pour conserver le morceau complet. Les transferts USB et la persistance des samples doivent être testés sur le matériel utilisé.
+
+Cette livraison finale locale inclut LIVE JAM dans GLO maintenu. La validation annoncée concerne l’ergonomie de la simulation ; le ZIP précédent reste une référence distincte. La présente compilation doit encore être installée et écoutée sur le FM-1.
+
+Cette livraison porte le nom Sillage 3.8 et l'identité USB FM-1_946380. Un écran d'installation SILLAGE INSTALL doré est inclus. La réverb conserve son traitement antérieur ; aucune nouvelle correction de réverb ou suppression du piano n'a été ajoutée. Ni Bluetooth MIDI, ni automation enregistrée de pitch bend, ni Fill par instrument ne sont annoncés ici. La polyphonie reste le budget partagé de la base (jusqu'à 16 voix lorsque les deux cœurs sont disponibles), pas 16 voix dédiées par piste.
+
+Le dossier Retour contient le firmware WAVETABLE précédent validé physiquement. Un retour ne convertit pas automatiquement les nouveaux réglages ni les projets 3.8. Conserve des sauvegardes antérieures séparées. Voir le rapport de compilation joint pour les marges exactes de cette construction ; le navigateur ne mesure pas le CPU du FM-1.
+
+
+## Version finale 3.8 : RESET ALL dans LIVE JAM
+
+GLO maintenu ouvre LIVE JAM. ALGORITHM choisit la piste, K1-K3 sculptent le son et K4 regle son volume. OCT- restaure les trois commandes sonores Live Jam des huit pistes a leurs valeurs d’entree. Volumes, notes, mutes et solos sont conserves. Un preset/moteur remplace est protege d’une restauration incompatible. Mutes, solos et RESET ALL restent immediats : pas de quantisation Live Jam ajoutee.

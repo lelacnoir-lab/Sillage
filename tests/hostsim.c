@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¼gelton Instruments */
 /* Host-side render of the FELUCCA DSP (engines, voices, FX, sequencer) to a WAV,
  * for debugging sound without hardware. Same sources as the firmware.
  *   tests/run_tests.sh builds it into build/host/;
@@ -119,6 +119,8 @@ static void host_preset_values(track_t *t, uint32_t e, uint32_t pi, const preset
 }
 static void host_preset_req(track_t *t, uint32_t e, uint32_t pi)
 {
+    uint32_t replacement=e==ENGI_SAMPLE?sample_va_preset(pi):e==ENGI_GRAIN?grain_va_preset(pi):255u;
+    if(replacement!=255u){e=replacement>>8;pi=replacement&255u;}
     uint32_t n;
 #if !FELUCCA_FM4 && !FELUCCA_LEGACY
     if (e == ENGI_DIGITAL)                        /* ((2.0) DIGITAL (retired): FM6's preset pi, as ui.c set_engine_of) */

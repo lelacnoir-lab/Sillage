@@ -1,0 +1,91 @@
+{
+  "result": "PASS",
+  "banks": 5,
+  "waveBytes": 12800,
+  "unchangedVoiceAndSharedBuffers": true,
+  "trackBytes": 2820,
+  "rateSaved": true,
+  "bankSaved": true,
+  "nativeKnobCrossing": true,
+  "tempoRatios": [
+    {
+      "rate": -1,
+      "name": "4BAR",
+      "samples120": 352896,
+      "samples60": 705792
+    },
+    {
+      "rate": -2,
+      "name": "2BAR",
+      "samples120": 176448,
+      "samples60": 352896
+    },
+    {
+      "rate": -3,
+      "name": "1/1",
+      "samples120": 88224,
+      "samples60": 176448
+    },
+    {
+      "rate": -4,
+      "name": "1/2",
+      "samples120": 44112,
+      "samples60": 88224
+    },
+    {
+      "rate": -5,
+      "name": "1/4",
+      "samples120": 22056,
+      "samples60": 44112
+    },
+    {
+      "rate": -6,
+      "name": "1/8",
+      "samples120": 11028,
+      "samples60": 22056
+    },
+    {
+      "rate": -7,
+      "name": "8T",
+      "samples120": 7352,
+      "samples60": 14704
+    },
+    {
+      "rate": -8,
+      "name": "1/16",
+      "samples120": 5514,
+      "samples60": 11028
+    },
+    {
+      "rate": -9,
+      "name": "16T",
+      "samples120": 3676,
+      "samples60": 7352
+    },
+    {
+      "rate": -10,
+      "name": "1/32",
+      "samples120": 2757,
+      "samples60": 5514
+    }
+  ],
+  "stringsDifferences": [
+    {
+      "bank": 0,
+      "rms": 8905.462126993327
+    },
+    {
+      "bank": 1,
+      "rms": 5845.06054522481
+    },
+    {
+      "bank": 2,
+      "rms": 7562.679020350113
+    },
+    {
+      "bank": 3,
+      "rms": 6973.974056772168
+    }
+  ],
+  "scope": "Local WebAssembly simulation; native size and hardware CPU pending"
+}

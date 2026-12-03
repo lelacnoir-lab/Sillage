@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "stereoFrames": 102400,
+  "scenario": "Three-note WAVETABLE chord, SUB/FOLD/DRIFT and SYNC active; GLO latched without knob edits",
+  "comparison": "Before vs after LIVE JAM UI patch",
+  "audioBitIdentical": true,
+  "hardwareCPU": "Not measured"
+}

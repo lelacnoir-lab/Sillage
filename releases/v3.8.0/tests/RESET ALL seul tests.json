@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "resetViaPhysicalOctMinus": true,
+  "allEightTracks": true,
+  "volumesNotesMutesSolosPreserved": true,
+  "volumeDoesNotLightReset": true,
+  "quantization": false,
+  "stateBytes": 84
+}

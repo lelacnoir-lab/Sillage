@@ -1,0 +1,107 @@
+{
+  "result": "PASS",
+  "knobs": true,
+  "projectPersistence": true,
+  "voiceBytes": 88,
+  "trackBytes": 2820,
+  "waveBytes": 12800,
+  "audio": [
+    {
+      "note": 36,
+      "sub": 0,
+      "fold": 0,
+      "peak": 0.2313445806503296
+    },
+    {
+      "note": 36,
+      "sub": 127,
+      "fold": 0,
+      "peak": 0.23008358478546143
+    },
+    {
+      "note": 36,
+      "sub": 0,
+      "fold": 127,
+      "peak": 0.1940019130706787
+    },
+    {
+      "note": 36,
+      "sub": 127,
+      "fold": 127,
+      "peak": 0.2206021547317505
+    },
+    {
+      "note": 60,
+      "sub": 0,
+      "fold": 0,
+      "peak": 0.2510948181152344
+    },
+    {
+      "note": 60,
+      "sub": 127,
+      "fold": 0,
+      "peak": 0.23612546920776367
+    },
+    {
+      "note": 60,
+      "sub": 0,
+      "fold": 127,
+      "peak": 0.2088460922241211
+    },
+    {
+      "note": 60,
+      "sub": 127,
+      "fold": 127,
+      "peak": 0.2242516279220581
+    },
+    {
+      "note": 84,
+      "sub": 0,
+      "fold": 0,
+      "peak": 0.22779107093811035
+    },
+    {
+      "note": 84,
+      "sub": 127,
+      "fold": 0,
+      "peak": 0.20473742485046387
+    },
+    {
+      "note": 84,
+      "sub": 0,
+      "fold": 127,
+      "peak": 0.22858965396881104
+    },
+    {
+      "note": 84,
+      "sub": 127,
+      "fold": 127,
+      "peak": 0.20521211624145508
+    },
+    {
+      "note": 108,
+      "sub": 0,
+      "fold": 0,
+      "peak": 0.2728714942932129
+    },
+    {
+      "note": 108,
+      "sub": 127,
+      "fold": 0,
+      "peak": 0.29056239128112793
+    },
+    {
+      "note": 108,
+      "sub": 0,
+      "fold": 127,
+      "peak": 0.2728714942932129
+    },
+    {
+      "note": 108,
+      "sub": 127,
+      "fold": 127,
+      "peak": 0.29056239128112793
+    }
+  ],
+  "scope": "Local WebAssembly simulation; native CPU and memory unmeasured"
+}

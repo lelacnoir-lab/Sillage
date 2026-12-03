@@ -1,11 +1,11 @@
 {
-  "what": "Sillage V3: 8 tracks, 448 family-organized presets, 64 steps per track, four-band track EQ and Final Master. New: scale-aware EVOLVE, Sound Design with SAVE SOUND, live transpose, quantized FX HOLD and direct Fill. Web editor with sound families and A/B. Based on Skiff and Felucca.",
+  "what": "Sillage 3.8: an 8-track groovebox for the M-VAVE FM-1, based on Skiff and Felucca. Up to 256 steps per track, polymeter, and a new wavetable engine with five tables, smooth morphing, tempo-synced modulation and per-voice drift. Latched GLO opens LIVE JAM: mute and solo tracks, select a track and shape its sound, then restore all Live Jam sound controls while keeping your volumes. Includes EVOLVE, four-band track EQ, Juno chorus, Final Master and a web editor.",
   "kinds": [
     "groove"
   ],
   "sounds": "licensed: Felucca/Skiff synthesized assets (GPL-3.0-only), VSCO-2 CE/VCSL and Virtuosity Drums (CC0 1.0). See LICENSING.md and asset credits.",
-  "image": "docs/sillage-card.jpg",
   "author": "T-TAURI",
+  "image": "docs/sillage-card.jpg",
   "editor": "https://lelacnoir-lab.github.io/Sillage/editor.html",
   "play": "https://lelacnoir-lab.github.io/Sillage/demo.html"
 }

@@ -1,3 +1,6 @@
+/* Live timing requests: published last via pending_len; 255 means DIV only. */
+static volatile uint8_t poly_pending_len[NTRK],poly_pending_div[NTRK],poly_pending_span[NTRK];
+static volatile uint8_t poly_live_len[NTRK],poly_live_redraw;
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Keyboard, scale, arpeggiator, sequencer and transport.
@@ -1878,6 +1881,16 @@ static uint32_t perf_transport_phase(void)
     return (launch_steps & 31u) * div_samples(2) + (launch_pos == CLK_START ? 0u : launch_pos);
 }
 
+static __attribute__((noinline)) int poly_live_due(const track_t *t,uint32_t len){
+ uint32_t k=trk_index(t),span=poly_pending_span[k];
+ return seq_pass_last(t,len)||(t->p[P_DIR]==DIR_FWD&&span&&((t->seq_idx+1u)%span)==0u);
+}
+static __attribute__((noinline)) void poly_live_commit(track_t *t){
+ uint32_t k=trk_index(t),len=poly_pending_len[k];
+ if(len<=NSTEP){poly_live_len[k]=(uint8_t)len;t->p[P_SLEN]=(int16_t)len;t->seq_idx=(uint16_t)(len-1u);t->seq_cnt=0;}
+ t->p[P_SDIV]=poly_pending_div[k];
+ t->rat_left=0;t->nud=0;poly_pending_len[k]=0;poly_live_redraw=1;
+}
 static void seq_tick(track_t *t, uint32_t n)
 {
     uint32_t period, len;
@@ -1904,12 +1917,18 @@ static void seq_tick(track_t *t, uint32_t n)
             t->rat_pos = 0;
             seq_fire(t, t->seq_idx, period, 0u);
         }
+        uint32_t pk=trk_index(t);
+        uint32_t apply_timing=poly_pending_len[pk]&&t->seq_pos<0x7FFFFFFFu&&poly_live_due(t,ln);
         t->seq_pos = t->seq_pos >= 0x7FFFFFFFu ? 0u : t->seq_pos - cur_len;
         if ((launch_q[trk_index(t)].armed | mute_arm[trk_index(t)]) && launch_step(t, ln, period)) {   /* (Skiff) a
                                                      * pattern from the bank came in (a mute: launch_step turns it) */
             period = div_samples((uint32_t)t->p[P_SDIV]);
             len = (uint32_t)t->p[P_SLEN];
             ln = len ? len : 1u;
+        }
+        if(apply_timing){
+            poly_live_commit(t);period=div_samples((uint32_t)t->p[P_SDIV]);
+            len=(uint32_t)t->p[P_SLEN];ln=len?len:1u;
         }
         t->seq_idx = (uint16_t)seq_next(t, ln);    /* (Skiff) the next step in its direction (seq_next) */
         if (t->p[P_DIR] == DIR_FWD ? !t->seq_idx : !t->seq_cnt || t->seq_cnt >= ln) {

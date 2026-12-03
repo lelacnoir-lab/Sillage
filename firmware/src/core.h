@@ -62,7 +62,8 @@ _Static_assert(NTRK <= 8 && NPART <= VOICES_1CORE && VOICES_2CORE <= NVOICE * NP
                                   * sounds (fm4_convert.c), settings PER1..PER3, 1.0's FM6 bank. Only the converter
                                   * (web/conv) and its tests build them; 2.0 keeps such a record's bytes (OLD FORMAT) */
 #endif
-#define NENGINES 15u             /* (Skiff) DRUM-X (14) after SLICE (13): the other engines keep their numbers */
+#define NENGINES 16u             /* (Skiff) DRUM-X (14) after SLICE (13): the other engines keep their numbers */
+#define ENGI_WAVETABLE 15u /* appended: existing engine IDs unchanged */
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
 #define ENGI_SLICE 13u           /* reserved without FELUCCA_SLICE, as DIGITAL is without FELUCCA_FM4 */
 #define NENG_SHOWN (NENGINES - !FELUCCA_FM4 - !FELUCCA_SLICE - 4u) /* PHYS, LOFI, WHEEL and NOISE retired */
@@ -76,7 +77,7 @@ enum {
     F_INT, F_PCT, F_BIPCT, F_TIME, F_LFOHZ, F_CUTOFF, F_DB, F_SEMI, F_ENUM, F_BPM, F_NOTE,
     F_ONOFF, F_OCT, F_STEPS, F_ST16,  /* (Skiff U1) F_ST16: 0..127, 64 = 0, 3/16 semitone a step (DRUM's TUNE) */
     F_SHAPE,                          /* (2.5) the FILTR insert's SHAPE */
-    F_EQ_DB, F_EQ_HZ
+    F_EQ_DB, F_EQ_HZ, F_WTRATE
 };
 
 /* (Skiff 2.0) 16 bytes, its fields in this order (the initializers' too): a unit is one of the few a descriptor names
@@ -138,6 +139,7 @@ enum {                          /* per-track parameters */
     P_REV_TONE, P_REV_LOW,
     P_GROOVE_HUMAN, P_GROOVE_ACCENT, P_GROOVE_TIMING, P_GROOVE_VELOCITY,
     P_GROOVE_DECAY,
+    P_WT_SUB, P_WT_FOLD, P_WT_DRIFT, /* local WAVETABLE shaping prototype */
     P_E0, P_E1, P_E2, P_E3, P_E4, P_E5, P_E6, P_E7,
     P_COUNT
 };

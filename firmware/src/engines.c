@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃƒÆ’Ã‚Â¼gelton Instruments */
 /* Engine table (order = PRESETS browsing order and the engine numbers of the editor protocol), the
  * the parts' sounds at power-on. */
 /* Skiff: the parts' shared engine memory (eng_mem, after the engines): each engine's per-part state lives in its
@@ -7,6 +7,7 @@
 static void *eng_part(const track_t *t);
 #include "dsp.c"
 #include "eng_analog.c"
+#include "eng_wavetable.c"
 #include "eng_phase.c"
 #include "eng_sample.c"
 #include "eng_formant.c"
@@ -26,6 +27,7 @@ static void *eng_part(const track_t *t);
 /* A track runs one engine at a time. Only the audio renderer touches this
  * shared state. A switch clears it after fading out the old engine. */
 typedef union {
+    wt_part_t wavetable;
     gr_part_t grain;
     drum_lane_t drum[DV_NLANE];
     drumx_lane_t drumx[DV_NLANE];
@@ -71,8 +73,18 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_FM4_GONE,               /* 13: reserved (FELUCCA_SLICE=0 builds without SLICE: never offered, eng_ok) */
 #endif
     &ENG_DRUMX,                  /* 14 (ENGI_DRUMX, Skiff) */
+    &ENG_WAVETABLE,              /* 15: appended */
 };
 
+/* Legacy factory sample IDs retain a deterministic analog replacement. */
+static uint32_t sample_va_preset(uint32_t pi){
+ static const uint16_t map[]={255,255,98,99,255,255,255,1579,1580,255,255,1581,255,1582,1583,255,255,1584,1585,255,1586,255,1587,1588,255,255,1589,1590,255,1591,1592};
+ return pi<NELEM(map)?map[pi]:255u;
+}
+static uint32_t grain_va_preset(uint32_t pi){
+ static const uint16_t map[]={1593,1594,255,255,1595,255,1596,1597,1598,255,255,1599,1600,255,255,1601,1602,255,255,1603,1604,255,1605,1606,255,255,1607,255,1608,1609,255,255,1610,1611,255,1612,1613,255,255,1614,1615,255,1616,1617};
+ return pi<NELEM(map)?map[pi]:255u;
+}
 #define RETIRED_PRESET 8u   /* SYNTH PLUCK stands in for a retired sound in old data. */
 static int eng_retired(uint32_t e)
 {
@@ -134,6 +146,7 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
 #if FELUCCA_SLICE
     13,                          /* SLICE */
 #endif
+    ENGI_WAVETABLE,
     10,                          /* DRUM */
     14,                          /* DRUM-X */
 };

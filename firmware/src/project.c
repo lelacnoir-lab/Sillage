@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃ¼gelton Instruments */
 /* Projects: four slots. The slots live in .noinit RAM: they
  * survive resets and UBOOT entry. With FELUCCA_FLASH (default) every save
  * also goes to flash through storage.c, and an
@@ -138,6 +138,7 @@ typedef struct {
     uint8_t scene[PROJ_SCENES];                /* (SKF2) the scenes (bank.c) */
     uint8_t dx_on;                             /* (Skiff phase 7) 1: dx is the project's DRUM-X kit; 0 none (the factory's) */
     dx_lane_t dx[DV_NLANE];                    /* (SKF3) the DRUM-X kit (drumx_voice.c dx_kit), one for every DRUM-X track */
+    uint8_t poly_meter[NTRK]; /* local extension: measure per track, 0=steps */
     uint32_t sum;
 } project_t;
 #if FELUCCA_LEGACY
@@ -1040,6 +1041,10 @@ static int proj_pack4(project_store_t *out, const project_t *q, const proj_fmt_t
     }
     for (t = 0; t < f->nt; t++)
         b[pos++] = q->t[t].dx_fx_off;                 /* SKF4's zero-filled space before the name */
+    if(f->magic==PROJ_MAGIC8){
+        if(pos+4u+NTRK>PROJ_NAME_AT(f))return 0;
+        memcpy(b+pos,"PM01",4);memcpy(b+pos+4,q->poly_meter,NTRK);
+    }
     {
         char nm[PROJ_NAME_LEN + 1u];
         memcpy(b + PROJ_NAME_AT(f), nm, proj_name_get(nm, (const uint8_t *)q->name));
@@ -1098,6 +1103,8 @@ static int proj_unpack4(project_t *q, const uint8_t *b, const proj_fmt_t *f)
     if (end - pos >= f->nt)
         for (t = 0; t < f->nt; t++)
             q->t[t].dx_fx_off = b[pos++];
+    if(f->magic==PROJ_MAGIC8 && pos+4u+NTRK<=end && !memcmp(b+pos,"PM01",4))
+        for(t=0;t<NTRK;t++)q->poly_meter[t]=b[pos+4u+t]<=8?b[pos+4u+t]:0;
 #if FELUCCA_LEGACY
     chain_defaults(&q->chain);
 #endif
@@ -1178,7 +1185,8 @@ static uint32_t proj_slot_refs(uint32_t id)
         else
             off = 68u + f->nt * (np + 2u), w = 2u;
         for (i = 0; i < f->nt * NENT; i++)
-            n += b[off + w * i] == id + 1u;
+            n += b[off + w * i] == id + 1u ||
+                 (w==4u && b[off+w*i+2u]==CHAIN_META && b[off+w*i+3u]==id+1u);
     }
     return n;
 }
@@ -1386,6 +1394,7 @@ static void project_capture(project_t *p)
     memcpy(p->snd, lists.snd, sizeof p->snd);      /* ((2.0, #30) the entries' sounds) */
     memcpy(p->cur, lists.cur, sizeof p->cur);
     p->song = lists.song;
+    memcpy(p->poly_meter,poly_meter,NTRK);
     memcpy(p->scene, lists.scene, sizeof p->scene);  /* (the scenes too: the project's) */
     if (memcmp(dx_kit, DX_KIT_DEF, sizeof dx_kit)) {   /* (phase 7) the DRUM-X kit, when not the factory's (none: */
         p->dx_on = 1;                              /* the factory's when loaded; a project of before as it was) */
@@ -1405,6 +1414,7 @@ static int project_save_as(uint32_t slot, const char *name)
         ui_message("STOP TO SAVE");                     /* sequencer (storage_hw.c): only while stopped */
         return 1;
     }
+    poly_live_flush();
     if ((kr = keep_all()) != 0) {                      /* (phase 5) the tracks' patterns first: a project names them */
         ui_way(kr == 1 ? "PATTERNS FULL" : "SAVE ERROR", kr == 1 ? WAY_PATTERNS : "");
         return kr;
@@ -1516,6 +1526,8 @@ static int project_restore_runtime(const project_t *input)
     panic_req = (1u << NTRK) - 1u;
     fm1_irq_off();                                      /* the audio ISR must not see half a project */
     seq_stop();
+    memset((void*)poly_pending_len,0,sizeof poly_pending_len);
+    memset((void*)poly_live_len,0,sizeof poly_live_len);
     evolve_clear(); /* transient EVOLVE never carries into a loaded/new project */
     launch_drop();                                      /* (Skiff) the bank's staged patterns: not over it (launch.c) */
     transport_req = 0;
@@ -1530,6 +1542,8 @@ static int project_restore_runtime(const project_t *input)
     memcpy(lists.snd, p->snd, sizeof lists.snd);       /* ((2.0, #30) the entries' sounds) */
     memcpy(lists.cur, p->cur, sizeof lists.cur);
     lists.song = p->song;
+    memcpy(poly_meter,p->poly_meter,NTRK);
+    chain_simple_restore();
     memcpy(lists.scene, p->scene, sizeof lists.scene);
     scene_forget();
     memset(trk_pid, 0, sizeof trk_pid);
@@ -1902,6 +1916,7 @@ static int project_erase(uint32_t slot)
  * SAVE's slot stay; unnamed and on no slot until SAVE writes one, with nothing to lose (clean) */
 static void project_new(void)
 {
+    memset(poly_meter,0,sizeof poly_meter);
     uint32_t i, k;
     mom_back(0);                                  /* ((1.3) MOMENTARY: as project_load) */
     memset(drum_mute, 0, sizeof drum_mute);

@@ -685,6 +685,7 @@ static __attribute__((noinline)) uint32_t tl_double(track_t *t, uint32_t len)   
         t->step[i] = t->step[i - len];
     (void)tl_motion_plan(&m, t, len, nl, nl - len, len);
     (void)motion_replace_track(t, &m);
+    poly_meter[trk_index(t)]=0;
     t->p[P_SLEN] = (int16_t)nl;
     return nl;
 }
@@ -696,6 +697,7 @@ static __attribute__((noinline)) uint32_t tl_half(track_t *t, uint32_t len)
         step_clear(&t->step[i]);
     (void)tl_motion_plan(&m, t, h, len, 0, 0);
     (void)motion_replace_track(t, &m);
+    poly_meter[trk_index(t)]=0;
     t->p[P_SLEN] = (int16_t)h;
     return h;
 }

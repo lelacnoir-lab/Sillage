@@ -1,0 +1,5 @@
+RESET ALL — VERSION FINALE 3.8
+
+Ouvrir LIVE JAM par appui long sur GLO. ALGORITHM choisit la piste. K1-K3 modifient le son ; K4 garde le volume. Apres une modification sonore, OCT-: RESET ALL apparait. Appuyer sur OCT- restaure les trois commandes sonores de toutes les pistes aux valeurs de leur entree dans LIVE JAM. Les volumes, notes, mutes et solos restent tels quels. Un son remplace par un autre preset ou moteur est protege et ne recoit pas les valeurs de l'ancien son.
+
+Cette variante n'ajoute aucune quantisation : les mutes, solos et RESET ALL restent immediats. Tester sur le FM-1 ; aucun envoi GitHub/Hub.

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), HÃƒÂ¼gelton Instruments */
 /* Felucca UI: the panel (Y_GRAPH .. Y_GRAPH + H_GRAPH) between the cards and the footer: a SURF area
  * (rounded, on BG) holding the page graphs (ADSR, LFO, steps, piano roll, drum grid, scale, FX, SLICER,
  * MOD, lists: presets, user presets, patterns, project slots, song), the HOME oscilloscope, the
@@ -311,6 +311,9 @@ static void pr_card(int32_t xr, int32_t y, const char *job, const char *val, int
 }
 static void graph_steps(const track_t *t, uint16_t c)
 {
+    if(!fr.on && chain_simple_mode && ((chain_simple_mask>>trk_index(t))&1u)){
+        chain_overview_draw(t);return;
+    }
     uint32_t i, len = (uint32_t)t->p[P_SLEN], cur = fr.on ? NSTEP : ui.cursor;
     int32_t sm = graph_ht < 100;                     /* MENU > LARGE's strip: rows 14 px apart, bars 10 px */
     int32_t bh = sm ? 10 : 14, pitch = sm ? 14 : 24, y0 = sm ? 2 : 4;
@@ -1760,6 +1763,7 @@ static uint32_t graph_signature(void)
         h ^= (fm6_pgen[(t - trk) % NTRK] + 1u) * 2246822519u;
     if (pg->scope == SC_ENGINE && ENGINES[t->eng_req % NENGINES] == &ENG_SAMPLE) h ^= sample_wave.pos * 13u + sample_wave.key;
     if (pg->graph == GR_STEPS || step_page(pg->graph) || pg->graph == GR_FEEL) {
+        if(pg->graph==GR_STEPS && ((chain_simple_mask>>trk_index(t))&1u))h^=bank_gen()*16777619u+(lists.cur[trk_index(t)]+1u)*40503u;
         uint32_t ph = song.playing ? t->seq_idx : 0xFFFFu;
         if (pg->graph != GR_STEPS && ph / 16u != ui.bank)
             ph = 0xFFFFu;                            /* the roll shows the cursor's bank only */
@@ -3009,25 +3013,20 @@ static void draw_graph(void)
                 panel_note("BAR EDIT", "STEP LONGER THAN A BAR", 0);
                 break;
             }
-            uint32_t count = bar_count(t, span);
-            uint32_t bar = (uint32_t)clamp(bar_action == BAR_PASTE ? bar_dest : ui.cursor / span, 0, count - 1u);
-            char range[32] = {'T', (char)('1' + song.sel), ' ', 'B', 'A', 'R', ' ', 0};
-            fmt_kn(range + 7, (int32_t)bar + 1, (int32_t)count);
-            uint32_t used = str_len(range);
-            str_cpy(range + used, " STEPS ", sizeof range - used);
-            fmt_int(range + str_len(range), (int32_t)(bar * span + 1u));
-            used = str_len(range);
-            range[used++] = '-';
-            fmt_int(range + used, clamp((int32_t)((bar + 1u) * span), 1, (int32_t)len));
-            char action[32];
-            str_cpy(action, BAR_ACTION[bar_action], sizeof action);
-            used = str_len(action);
-            str_cpy(action + used, " BAR ", sizeof action - used);
-            fmt_int(action + str_len(action), (int32_t)bar + 1);
-            used = str_len(action);
-            action[used++] = ' ';
-            str_cpy(action + used, drum_track(t) ? (bar_lane ? drum_lane_abbr(t, bar_lane - 1u) : "KIT") : "TRACK",
-                    sizeof action - used);
+            uint32_t part=lists.cur[song.sel]&3u,bar=ui.cursor/span;
+            if(bar_action==BAR_PASTE)bar_resolve(t,bar_dest,&part,&bar);
+            char loc[8],range[40],action[40];bar_location(loc,t,part,bar);
+            str_cpy(range,"T1 ",sizeof range);range[1]=(char)('1'+song.sel);
+            if((chain_simple_mask>>song.sel)&1u){str_cpy(range+3,"PART A / ",sizeof range-3);range[8]=(char)('A'+part);}
+            else str_cpy(range+3,"BAR / ",sizeof range-3);
+            str_cpy(range+str_len(range),"STEPS ",sizeof range-str_len(range));fmt_int(range+str_len(range),(int32_t)(bar*span+1u));
+            uint32_t used=str_len(range);range[used++]='-';fmt_int(range+used,(int32_t)((bar+1u)*span));
+            str_cpy(action,BAR_ACTION[bar_action],sizeof action);str_cpy(action+str_len(action)," ",sizeof action-str_len(action));
+            if(bar_action==BAR_PASTE&&bar_clip.len){
+                char from[8];uint32_t q=0;if(bar_clip.part<4)from[q++]=(char)('A'+bar_clip.part);fmt_int(from+q,(int32_t)bar_clip.bar+1);
+                str_cpy(action+str_len(action),from,sizeof action-str_len(action));str_cpy(action+str_len(action)," > ",sizeof action-str_len(action));
+            }else str_cpy(action+str_len(action),"BAR ",sizeof action-str_len(action));
+            str_cpy(action+str_len(action),loc,sizeof action-str_len(action));
             panel_note(action, range, bar_confirm ? "OCT+ CONFIRM / OCT- CANCEL" : "OCT+ APPLY / OCT- BACK");
             break;
         }

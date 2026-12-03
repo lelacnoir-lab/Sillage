@@ -37,6 +37,7 @@ static int head_mark(char *b)
         }
         return b[0] != 0;
     }
+    if(chain_simple_mode && ((chain_simple_mask>>k)&1u) && (pg->graph==GR_ROLL||pg->graph==GR_BAR)) return 0;
     if (id == PAT_NONE)
         return 0;
     if (e < NENT && ent_block(k, e, &b0, &b1)) {
@@ -84,6 +85,9 @@ static int head_mark_short(char *b)
 /* the title at the header's right: SHIFT's map; (2.5) a FREE TAKE's picker; HOME: the project's name (pn); the page's */
 static const char *head_title(const char *pn)
 {
+    if(!ui.home&&!ui.shift&&!ui.menu&&chain_simple_mode&&((chain_simple_mask>>song.sel)&1u)&&(cur_page()->graph==GR_ROLL||cur_page()->graph==GR_BAR)){
+        static char label[16]="T1 / PART A";label[1]=(char)('1'+song.sel);label[10]=(char)('A'+(lists.cur[song.sel]&3));return label;
+    }
     return ui.shift ? "SHIFT" : fr.on ? "FREE TAKE" : ui.home ? pn : page_head();
 }
 
@@ -143,7 +147,7 @@ static void draw_head_blocks(void)
     if (!ui.force && sig == ui.head_sig)
         return;
     ui.head_sig = sig;
-    cv_begin(240, H_HEAD, T_BG);
+    cv_begin(240, H_HEAD + 3, T_BG);
     if (ux.crypt && rec && !seq_counting())           /* (Skiff C3) CRYPT: REC a blood drop */
         cr_drop(8, (H_HEAD - 9) / 2, rec == 2u);
     else if (ux.neon && rec && !seq_counting())       /* (Skiff N3) NEON: a red light */
@@ -181,7 +185,7 @@ static void draw_head_blocks(void)
             str_cpy(h + 8, LAUNCH_NAME[launch_mode()], sizeof h - 8u);
         } else {
             kc_words(h, sizeof h, layer_head(), 0);
-            if (layer_locked() && ui.layer != LAYER_FX) {   /* ((Skiff U2) locked: says so, as FX LATCH does; its
+            if (layer_locked() && ui.layer != LAYER_FX && ui.layer != LAYER_GLO) {   /* ((Skiff U2) locked: says so, as FX LATCH does; its
                                                              * button closes it, the footer says DONE) */
                 char *sp = h;
                 while (*sp && *sp != ' ')
@@ -198,7 +202,7 @@ static void draw_head_blocks(void)
         head_msg(x, 236 - x);
     } else {                                           /* the page's title at the right, as the mockup's (HOME: the */
         int32_t r = HEAD_BAT_X - 4;                     /* project's name); the battery after it, at every level (#5), */
-        char h[16];                                     /* the octave or the song row before it while they matter */
+        char h[24];                                     /* also fits REVERB SEND TONE without truncation */
         draw_battery(HEAD_BAT_X);
         str_cpy(h, head_title(pn), sizeof h);   /* ((U5) SHIFT's map) */
         x = r;
@@ -235,11 +239,12 @@ static void draw_head_blocks(void)
     }
     if (s_n) {                                        /* ((2.5, the user's 2B) a song playing: the strip, where it is; */
         uint32_t e, x;                                /* a notch at each of its track's entries' ends */
-        cv_rect(0, H_HEAD - 3, 240, 3, T_LINE);
-        cv_rect(0, H_HEAD - 3, (int32_t)(240u * s_at / s_n), 3, T_THEME);
+        /* Grow into the existing header/card gap, without covering text. */
+        cv_rect(0, H_HEAD - 3, 240, 6, T_LINE);
+        cv_rect(0, H_HEAD - 3, (int32_t)(240u * s_at / s_n), 6, T_THEME);
         for (e = 0; e + 1u < NENT; e++)
             if (ent_len48(s_k, e) && (x = 240u * ent_at48(s_k, e + 1u) / s_n) > 0u && x < 240u)
-                cv_rect((int32_t)x - 1, H_HEAD - 3, 2, 3, T_BG);
+                cv_rect((int32_t)x - 1, H_HEAD - 3, 2, 6, T_BG);
     }
     cv_blit(0, Y_HEAD);
 }

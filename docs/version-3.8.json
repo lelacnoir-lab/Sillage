@@ -1,0 +1,9 @@
+{
+  "version": "3.8.0",
+  "display_version": "3.8",
+  "identity": "FM-1_946380",
+  "firmware_sha256": "1b121d74d4b0916a69f4a4576b8e48ec870f1398113818c65ab48947b83ee112",
+  "release": "https://github.com/lelacnoir-lab/Sillage/releases/tag/v3.8.0",
+  "reset_all": true,
+  "quantized_live_jam": false
+}

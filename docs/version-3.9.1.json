@@ -1,0 +1,8 @@
+{
+  "version": "3.9.1",
+  "firmware_sha256": "c79d4af9488776caedbfe8baee9fae48deafab9de9e4b00d123bc3aa175dc840",
+  "identity": "FM-1_946391",
+  "release": "https://github.com/lelacnoir-lab/Sillage/releases/tag/v3.9.1",
+  "quantized_live_jam": false,
+  "selected_track_frame": true
+}

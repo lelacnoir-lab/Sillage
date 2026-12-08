@@ -214,7 +214,7 @@ static int midi_track_held(uint32_t track)
 #define MCC_CUT 0xFEu
 #define MCC_RES 0xFFu
 static const uint8_t MIDI_CC_MAP[][2] = {
-    {5, P_GLIDE}, {7, P_LEVEL}, {10, P_PAN}, {71, MCC_RES}, {72, P_REL}, {73, P_ATK}, {74, MCC_CUT}, {75, P_DEC},
+    {1, P_MODW}, {5, P_GLIDE}, {7, P_LEVEL}, {10, P_PAN}, {71, MCC_RES}, {72, P_REL}, {73, P_ATK}, {74, MCC_CUT}, {75, P_DEC},
     {91, P_REV}, {93, P_CHOR}, {94, P_DLY},
 };
 /* per engine (ENGINES[] order): CC74's E index + 1 in the high nibble, CC71's in the low one, 0 = none */
@@ -333,6 +333,7 @@ static void midi_control(uint32_t ch, uint32_t cc, uint32_t value)
     switch (cc) {
     case 1:
         c->wheel = (uint8_t)value;
+        midi_cc_set(midi_track(ch), P_MODW, value);
         break;
     case 120:                                      /* All Sound Off: ignores the pedal */
         mask = midi_targets(ch);
@@ -355,6 +356,7 @@ static void midi_control(uint32_t ch, uint32_t cc, uint32_t value)
     case 121:                                      /* Reset All Controllers, keep bend sensitivity */
         c->bend = 0;
         c->wheel = 0;
+        midi_cc_set(midi_track(ch), P_MODW, 0);
         c->rpn_msb = c->rpn_lsb = 127;
         midi_expression_channel(ch);
         midi_pedal_up(ch);

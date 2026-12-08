@@ -1,0 +1,26 @@
+{
+  "status": "Local only: no firmware package, FM-1 validation or publication",
+  "modwheel": {
+    "controller": "MIDI CC1, 0..127",
+    "parameter": "MODW uses the previously unused P_ED_FX slot; parameter count and stored IDs unchanged",
+    "capture": "Selected, armed, playing track; existing sparse step-motion storage",
+    "sound": "Existing MODW modulation-matrix source; assign a destination and depth to hear it",
+    "tests": "work/test-midi-modwheel.mjs: capture, routing, playback, matrix source, locks, stop restore, project persistence PASS",
+    "limits": "Step automation, not continuous within a step. Existing shared motion-event capacity remains unchanged. Physical keyboard and USB MIDI output still require hardware testing."
+  },
+  "reverbAudit": {
+    "dspChanged": true,
+    "instances": "Exactly one selected global reverb; FX and GLO pages address the same bus",
+    "hallStadium": "Same eight-line half-rate FDN; Stadium changes decay/diffusion parameters",
+    "coefficientCaching": "Hall gains already cached until decay changes",
+    "routing": "Shared chorus, delay, reverb, master processing execute on the primary core after track rendering",
+    "splitProblem": "Correction: shared FX run after C1_WAIT, so reserving primary-core load does not overlap FX with the current track block; that candidate was rejected.",
+    "insertEstimate": "part_cost estimates voices, fixed overhead and EQ; it has no separate Juno/other-insert cost",
+    "benchmark": "outputs/Sillage - reverb host comparison.json: relative WASM timing only, not physical FM-1 CPU percentages",
+    "priority": "Exact-output Hall/Stadium output-pass fusion; predelay-zero unused-work elimination; insert-aware balanced split. Hardware CPU and peak timing still need testing.",
+    "notEstablished": "Cannot prove actual hardware overload, clipping or a physical crackle fix from host timing alone",
+    "optimization": "Original reverb equations/rounding preserved; 48000 blocks match; two stereo temporary arrays eliminated.",
+    "tests": "outputs/Sillage 3.9 - reverb exact optimization tests.json"
+  },
+  "poster": "outputs/Sillage - Tips and Shortcuts - 10 fonctions.png; ten publicly available functions, excluding local MIDI/part-length experiments"
+}

@@ -1,0 +1,17 @@
+SILLAGE 3.9.1 - SELECTED TRACK FRAME
+
+Extract the full ZIP. Back up your projects and user sounds.
+Open Installer Sillage 3.9.1.html in desktop Chrome or Edge.
+Connect one FM-1 by USB, allow MIDI/SysEx and follow the installer.
+Keep USB connected until installation completes and the FM-1 restarts.
+
+Long-press GLO to latch LIVE JAM.
+Turn ALGORITHM to select T1-T8.
+A coloured frame highlights the selected track's SOLO/MUTE pair.
+The large track and sound name remains at the bottom.
+Press GLO again to close Live Jam.
+
+Mute/solo timing, the four knobs, volume and audio processing are unchanged from 3.9.
+The experimental PRESETS quantization grid is NOT included.
+Retour Sillage 3.9 contains the exact previously validated firmware and installer.
+This is a private test package; nothing has been published to GitHub or Firmware Hub.

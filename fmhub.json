@@ -1,5 +1,5 @@
 {
-  "what": "Sillage 3.8: an 8-track groovebox for the M-VAVE FM-1, based on Skiff and Felucca. Up to 256 steps per track, polymeter, and a new wavetable engine with five tables, smooth morphing, tempo-synced modulation and per-voice drift. Latched GLO opens LIVE JAM: mute and solo tracks, select a track and shape its sound, then restore all Live Jam sound controls while keeping your volumes. Includes EVOLVE, four-band track EQ, Juno chorus, Final Master and a web editor.",
+  "what": "Sillage 3.9.1: an 8-track groovebox for the M-VAVE FM-1, based on Skiff and Felucca. Up to 256 steps per track with flexible A-B-C-D lengths, polymeter and 454 presets. Five-table wavetable engine with morphing, tempo sync and drift. Latched GLO opens LIVE JAM: mute/solo tracks, select a track highlighted by a coloured frame and shape its sound. MIDI CC1 motion recording, clearer HOME browsing and more economical reverb processing. Includes EVOLVE, four-band track EQ, Juno chorus, Final Master and a web editor.",
   "kinds": [
     "groove"
   ],

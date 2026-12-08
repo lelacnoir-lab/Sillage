@@ -1,0 +1,35 @@
+{
+  "version": "Sillage 3.9.1",
+  "base": "Physical-tested Sillage 3.9",
+  "changes": [
+    "firmware/src/felucca.c",
+    "firmware/src/ui_layer.c",
+    "tools/build.py"
+  ],
+  "selected_frame_T1_T8": "PASS",
+  "mute_solo_volume_unchanged": "PASS",
+  "experimental_quantization": false,
+  "original_compilation_settings": true,
+  "native_build": "PASS",
+  "github_publication": false,
+  "memory": {
+    "flash": {
+      "used": 581556,
+      "free": 8
+    },
+    "main_ram": {
+      "used": 94124,
+      "free": 84
+    },
+    "ram_code_undo": {
+      "used": 31452,
+      "free": 1060
+    },
+    "pool": {
+      "used": 351728,
+      "free_above_8192_reserve": 528
+    },
+    "loader_bytes": 7247
+  },
+  "firmware_sha256": "c79d4af9488776caedbfe8baee9fae48deafab9de9e4b00d123bc3aa175dc840"
+}

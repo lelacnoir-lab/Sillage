@@ -35,27 +35,44 @@ static int chain_simple_reserve(uint32_t k,uint32_t j) {
  if(pat_keep_now(id,bk_rec))return 0;
  lists.ent[k][j][0]=(uint8_t)(id+1u);return 1;
 }
-static void chain_simple_knob(uint32_t slot,int32_t steps) {
- uint32_t k=song.sel%NTRK;
- if(slot>3||!steps)return;
- if(song.playing){ui_message("STOP TO CHANGE PARTS");return;}
- chain_simple_pick[k]=(uint8_t)slot;
+/* Only the last active part may be shorter than 64 steps. Editing length
+ * keeps all notes, including notes currently outside the playback loop. */
+static uint32_t chain_part_len(uint32_t k,uint32_t j){
+ uint32_t p=lists.ent[k][j][0];return !p?0u:trk_pid[k]==p?(uint32_t)trk[k].p[P_SLEN]:pool_len(p-1u);
+}
+static void chain_simple_knob(uint32_t slot,int32_t steps){
+ uint32_t k=song.sel%NTRK,old;
+ if(slot>3u||!steps)return;
+ if(transport_busy()){ui_message("STOP FIRST");return;}
+ old=chain_part_len(k,slot);
+ if(!old&&slot){
+  if(steps<0)return;
+  for(uint32_t j=0;j<slot;j++)if(chain_part_len(k,j)!=64u){ui_message("PREV: 64 STEPS");return;}
+ }
+ int32_t len=clamp((int32_t)old+steps,slot?0:1,64);
+ if(old&&(uint32_t)len==old)return;
  if(!((chain_simple_mask>>k)&1u)){
-  for(uint32_t j=0;j<4;j++)if(lists.snd[k][j][0]||(j&&lists.ent[k][j][0])){ui_message("SONG: USE EMPTY TRACK");return;}
-  chain_simple_mode=1;chain_simple_mask|=(uint8_t)(1u<<k);
-  for(uint32_t j=0;j<4;j++)lists.snd[k][j][0]=CHAIN_META;
+  for(uint32_t j=0;j<4;j++)if(lists.snd[k][j][0]||(j&&lists.ent[k][j][0])){ui_message("TRACK HAS SONG");return;}
  }
- if(trk_keep(k)){ui_message("PARTS MEMORY FULL");return;}
- if(steps>0){
-  for(uint32_t j=0;j<=slot;j++)if(!chain_simple_reserve(k,j)){chain_simple_links(k);ui_message("PARTS MEMORY FULL");return;}
- }else{
-  if(!slot){ui_message("PART 1 STAYS ON");return;}
-  if(lists.cur[k]>=slot&&(ent_go(k,slot-1u)&~2u)){ui_message("PART LOAD FAILED");return;}
-  for(uint32_t j=slot;j<4;j++){if(lists.ent[k][j][0])chain_simple_saved[k][j]=lists.ent[k][j][0];lists.ent[k][j][0]=0;}
- }
+ if(trk_keep(k)){ui_message("SAVE FAILED");return;}
  chain_simple_mode=1;chain_simple_mask|=(uint8_t)(1u<<k);
- song_cancel_advance();chain_simple_links(k);
- if(poly_meter[k])poly_apply(k,poly_steps(k,poly_meter[k],trk[k].p[P_SDIV]),trk[k].p[P_SDIV]);
+ poly_meter[k]=0;poly_live_len[k]=0;poly_pending_len[k]=0;
+ if(!old&&!chain_simple_reserve(k,slot)){ui_message("PATTERNS FULL");return;}
+ uint32_t cut=len?slot+1u:slot;
+ if(len<64&&cut<4u){
+  if(lists.cur[k]>=cut&&(ent_go(k,cut-1u)&~2u)){ui_message("LOAD FAILED");return;}
+  for(uint32_t j=cut;j<4;j++){if(lists.ent[k][j][0])chain_simple_saved[k][j]=lists.ent[k][j][0];lists.ent[k][j][0]=0;}
+ }
+ if(len){
+  if(!chain_simple_unique(k,slot)){ui_message("PATTERNS FULL");return;}
+  uint32_t previous=lists.cur[k]&3u;
+  if(ent_go(k,slot)&~2u){ui_message("LOAD FAILED");return;}
+  trk[k].p[P_SLEN]=(int16_t)len;motion_rebase(&trk[k]);
+  if(trk_keep(k)){ui_message("SAVE FAILED");return;}
+  if(previous!=slot&&lists.ent[k][previous][0]&&(ent_go(k,previous)&~2u)){ui_message("LOAD FAILED");return;}
+  ui.cursor%=(uint32_t)trk[k].p[P_SLEN];
+ }
+ chain_simple_pick[k]=(uint8_t)slot;song_cancel_advance();chain_simple_links(k);ui.force=1;
 }
 /* Explicit edit entry only: SELECT, SEQ or OCT+. Part knobs stay on CHAIN. */
 static void chain_simple_page(uint32_t graph){
@@ -67,13 +84,13 @@ static uint32_t chain_simple_count(uint32_t k){
  uint32_t n=0;while(n<4&&lists.ent[k][n][0])n++;return n?n:1;
 }
 static int chain_simple_go(uint32_t k,uint32_t part){
- if(transport_busy()){ui_message("STOP TO EDIT PARTS");return 0;}
- if(ent_go(k,part)&~2u){ui_message("PART LOAD FAILED");return 0;}
+ if(transport_busy()){ui_message("STOP FIRST");return 0;}
+ if(ent_go(k,part)&~2u){ui_message("LOAD FAILED");return 0;}
  chain_simple_pick[k]=(uint8_t)part;sel_drop();return 1;
 }
 static void chain_simple_edit(void) {
  uint32_t k=song.sel%NTRK,p=chain_simple_pick[k]&3u;
- if(!lists.ent[k][p][0]){ui_message("ACTIVATE THIS PART FIRST");return;}
+ if(!lists.ent[k][p][0]){ui_message("PART IS OFF");return;}
  if(chain_simple_go(k,p)){chain_simple_page(GR_ROLL);ui.cursor=0;}
 }
 static int chain_simple_navigate(uint32_t graph,int32_t dir){
@@ -89,7 +106,7 @@ static int chain_simple_navigate(uint32_t graph,int32_t dir){
   return 0;
  }
  if(graph==GR_CHAIN_SIMPLE&&dir>0){
-  if(transport_busy())ui_message("STOP TO EDIT PARTS");
+  if(transport_busy())ui_message("STOP FIRST");
   else {
    if(!lists.ent[k][0][0])chain_simple_knob(0,1);
    if(lists.ent[k][0][0]){chain_simple_pick[k]=0;chain_simple_edit();}
@@ -128,7 +145,7 @@ static void chain_simple_draw(void) {
  }cv_blit(0,64);
  cv_begin(240,48,T_BG);fmt_int(text,(int32_t)chain_summary_total(k));
  cv_text_in(30,0,74,&AF_S,text,T_THEME,T_BG);cv_text_in(105,0,105,&AF_S,"STEPS",T_THEME,T_BG);
- cv_text_in(0,16,240,&AF_S,"K1-K4: ON/OFF | SELECT: EDIT",T_TEXT,T_BG);
+ cv_text_in(0,16,240,&AF_S,"K1-K4: LENGTH | SELECT: EDIT",T_TEXT,T_BG);
  cv_text_in(0,33,240,&AF_S,(song.rec&(1u<<k))?"REC ON":"REC: START RECORDING",T_DIM,T_BG);
  cv_blit(0,192);ui.force=0;
 }
@@ -145,21 +162,21 @@ static int chain_simple_unique(uint32_t k,uint32_t j){
 }
 static void chain_simple_clear_parts(void) {
  uint32_t k=song.sel%NTRK;
- if(transport_busy()){ui_message("STOP TO CLEAR PARTS");return;}
- if(trk_keep(k)){ui_message("PARTS SAVE FAILED");return;}
+ if(transport_busy()){ui_message("STOP FIRST");return;}
+ if(trk_keep(k)){ui_message("SAVE FAILED");return;}
  for(uint32_t j=0;j<4;j++){
-  if(!chain_simple_unique(k,j)){ui_message("PARTS MEMORY FULL");return;}
+  if(!chain_simple_unique(k,j)){ui_message("PATTERNS FULL");return;}
   uint32_t p=lists.ent[k][j][0]?lists.ent[k][j][0]:chain_simple_saved[k][j];
   if(!p||p>NPAT)continue;
-  if(pat_read(p-1u,bk_rec)){ui_message("PART READ FAILED");return;}
+  if(pat_read(p-1u,bk_rec)){ui_message("LOAD FAILED");return;}
   uint8_t saved_time[5];memcpy(saved_time,bk_rec+2,5);
   rec_empty(bk_rec,0);memcpy(bk_rec+2,saved_time,5);
-  if(pat_keep_now(p-1u,bk_rec)){ui_message("PART CLEAR FAILED");return;}
+  if(pat_keep_now(p-1u,bk_rec)){ui_message("SAVE FAILED");return;}
  }
  for(uint32_t n=0;n<NSTEP;n++)step_clear(&trk[k].step[n]);
  motion_clear(&trk[k]);trk[k].nheld=0;trk[k].arp_phys=0;
  if(trk_pid[k]&&!pat_read(trk_pid[k]-1u,bk_rec))trk_sig[k]=proj_hash(bk_rec,BK_REC);
- bk.gen++;ui.force=1;ui_message("ALL PARTS CLEARED");
+ bk.gen++;ui.force=1;ui_message("PARTS CLEARED");
 }
 static uint32_t chain_summary_total(uint32_t k){
  uint32_t total=0;for(uint32_t j=0;j<4;j++){uint32_t p=lists.ent[k][j][0];if(!p)break;total+=poly_live_len[k]?poly_live_len[k]:trk_pid[k]==p?(uint32_t)trk[k].p[P_SLEN]:pool_len(p-1u);}

@@ -1,9 +1,9 @@
-# Sillage 3.8 — Prise en main et manuel de référence
+# Sillage 3.9.1 — Prise en main et manuel de référence
 
 Groovebox pour M-VAVE FM-1, par T-TAURI, basée sur Skiff et Felucca.
 8 pistes librement assignables ; jusqu'à 256 pas par piste en quatre parties de 64 ; 448 presets de la banque précédente plus 6 presets WAVETABLE, soit 454 sons.
 
-Cette livraison locale réunit les parties A-B-C-D, la polymétrie, GLO verrouillable et le nouveau WAVETABLE. Le dernier ZIP WAVETABLE sans synchro ni DRIFT a été validé par Anthony sur son FM-1. La compilation 3.8 ajoute des fonctions : sa charge CPU et sa stabilité doivent encore être vérifiées sur l'appareil. Aucune publication GitHub ou Firmware Hub n'est réalisée par ce paquet.
+Version 3.9.1 approuvée par le mainteneur : elle reprend la 3.9 validée sur FM-1 et ajoute le cadre de piste sélectionnée dans LIVE JAM. Le firmware publié est le fichier exact du ZIP validé.
 
 ## Prise en main rapide
 
@@ -42,7 +42,7 @@ Presets ajoutés : WT MORPH PAD, WT DIGI BASS, WT SILK LEAD, WT BELL PICK, WT VO
 
 Une piste peut enchaîner une, deux, trois ou quatre parties. Chaque partie contient jusqu'à 64 pas : les totaux de 128, 192 et 256 supposent que toutes les parties font 64 pas. Avec une longueur plus courte, le total est la somme des parties actives.
 
-À l'arrêt, SEQ → CHAIN / LIVE RECORD : K1 à K4 activent A à D. Activer D active les parties précédentes. Réduire le nombre de parties masque les suivantes ; leurs réservations peuvent être rappelées pendant la session. Le contenu d'une partie existante n'est pas automatiquement étiré.
+À l'arrêt, SEQ → CHAIN / LIVE RECORD : K1 à K4 règlent la longueur de A à D de 1 à 64 pas. B–D peuvent être OFF sous 1 ; A reste active. La partie précédente doit faire 64 pas pour activer la suivante. Seule la dernière partie active peut être plus courte : A64+B32 donne 96 pas. Raccourcir une partie désactive les suivantes sans effacer leurs notes. Les longueurs suivent dans le séquenceur et se sauvegardent avec le projet.
 
 SELECT et les appuis brefs sur SEQ parcourent les parties à l'arrêt, puis les autres pages. PRESETS déplace la sélection dans la partie et passe à la suivante lorsqu'il arrive au bout. Les parties ont des couleurs distinctes. Les outils BAR et CLEAR ALL PARTS indiquent la portée de l'action : partie/mesure, ou toutes les parties de la piste sélectionnée. L'effacement des huit pistes est une autre commande.
 
@@ -58,7 +58,7 @@ Exemples : 5/4 en 1/16 = 20 pas par partie ; 7/8 en 1/16 = 14 pas. Cinq pas en 1
 
 Pendant PLAY, LENGTH et DIV affichent un astérisque pour le choix en attente, appliqué en fin de mesure courante, ou en fin de boucle si elle est plus courte. Le contenu des notes n'est pas étiré ni réécrit. STOP mémorise les longueurs des parties ; SAVE PROJECT conserve le morceau. Les notes masquées par une réduction de longueur restent disponibles en rallongeant. Certaines opérations qui modifient structurellement la longueur reviennent au mode de longueur en pas.
 
-GLO s'ouvre et reste verrouillé par appui long, sous le titre LIVE JAM. ALGORITHM sélectionne T1 à T8. K1–K3 pilotent trois paramètres du moteur chargé ; K4 reste le volume de la piste sélectionnée. Pour WAVETABLE : POSITION, CUTOFF, RES, VOLUME. La piste, le nom du son et le moteur sont affichés en bas, avec ALGORITHM: CHOOSE TRACK. Un appui bref sur GLO ferme la couche. OCT− restaure les trois commandes sonores Live Jam des huit pistes, sauf les volumes. Les touches de mute, solo, ALL, FILL et TAP gardent leurs fonctions. La barre de progression reste plus épaisse.
+GLO maintenu ouvre LIVE JAM. ALGORITHM sélectionne T1 à T8 : un cadre coloré entoure son couple SOLO/MUTE. Le nom de la piste et du son apparaît en gros en bas. K1–K3 pilotent trois paramètres du moteur chargé ; K4 garde le volume. Pour WAVETABLE : POSITION, CUTOFF, RES, VOLUME. Un nouvel appui sur GLO ferme la couche, même s'il est prolongé. OCT− restaure les trois commandes sonores Live Jam des huit pistes, sauf les volumes. Mutes, solos et RESET ALL restent immédiats ; PRESETS n'ajoute pas de quantification ici.
 
 Les conditions de pas 1:2 / 1:4 restent comptées par passage de partie, pas par cycle A-B-C-D entier. FILL continue de concerner tous les événements du pas auquel sa condition est affectée.
 
@@ -78,7 +78,7 @@ Les conditions de pas 1:2 / 1:4 restent comptées par passage de partie, pas par
 
 ### HOME et choix des sons
 
-HOME montre le son et la séquence de chaque piste. La piste sélectionnée affiche sa famille de son. Les pistes de batterie indiquent DRUM ou DRUM‑X. WAVETABLE s’ajoute aux moteurs ci-dessous. La vue spectre trace les fréquences et laisse brièvement une marque aux crêtes. À gauche du triangle, **V** indique les voix occupées et le budget disponible. À droite, **CPU** représente le temps consacré au calcul audio et son pic sur le matériel. L’aperçu Web affiche **CPU --**.
+HOME montre le son et la séquence de chaque piste. La piste sélectionnée affiche sa famille de son. Les pistes de batterie indiquent DRUM ou DRUM‑X. WAVETABLE s’ajoute aux moteurs ci-dessous. La vue spectre trace les fréquences et laisse brièvement une marque aux crêtes. À gauche du triangle, **V** indique les voix occupées et le budget disponible. À droite, **CPU** représente le temps consacré au calcul audio et son pic sur le matériel. L’aperçu Web affiche **CPU --**. PRESETS parcourt toutes les familles sur HOME ; le numéro P001…P454 ou U… apparaît dans l’en-tête. K4 garde son paramètre propre au moteur.
 
 Les familles couvrent les basses, leads, nappes, claviers, plucks, batteries et effets. Parmi les moteurs du sélecteur, **ANALOG** sert à la synthèse analogique virtuelle, **TRIO** aux timbres à plusieurs oscillateurs, **FM6** à la synthèse FM, **PHASE** au travail de la phase, **VOICE** aux formants et **GRAIN** aux textures granulaires. **SAMPLE** joue des sons échantillonnés, **SLICE** joue leurs découpes, et **DRUM / DRUM‑X** servent aux kits. Les pages EDIT s’adaptent au moteur chargé.
 
@@ -263,7 +263,7 @@ Pour MIDI LEARN : MENU → MIDI → MIDI LEARN, OCT+ ; tourne le knob du paramè
 
 Dans l'éditeur web, FM6 → Import SysEx ouvre un fichier DX7 .syx mono-son ou une banque de 32 sons. Sélectionne un son, envoie-le à une piste puis sauvegarde-le en preset utilisateur pour le conserver. La banque importée est parcourue dans l'éditeur ; il n'existe pas de banque DX7 complète réservée dans le firmware. Le transfert et la conservation après redémarrage doivent être confirmés sur le matériel utilisé.
 
-## Samples, éditeur et compatibilité 3.8
+## Samples, éditeur et compatibilité 3.9.1
 
 Le piano d'usine reste présent et alimente encore 13 presets SAMPLE et 19 presets GRAIN. Son remplacement par FM6 a seulement été discuté. Les samples flûte et sax avaient été retirés dans la branche 3.256 ; les 41 presets correspondants ont été recréés avec ANALOG/TRIO. Les anciens projets personnalisés dépendant de ces sources ne retrouveront pas leur timbre original.
 
@@ -273,13 +273,17 @@ Ouvre Web/editor.html dans Chrome ou Edge, connecte le FM-1 et autorise MIDI/Sys
 
 L'éditeur de séquence travaille sur la partie de 64 pas actuellement chargée, pas sur une grille unique de 256 pas. Crée et navigue les parties A-B-C-D sur le FM-1 ; ne suppose pas qu'un export de patch simple contient l'ensemble du morceau. Sauvegarde le projet et les données de l'appareil pour conserver le morceau complet. Les transferts USB et la persistance des samples doivent être testés sur le matériel utilisé.
 
-Cette livraison finale locale inclut LIVE JAM dans GLO maintenu. La validation annoncée concerne l’ergonomie de la simulation ; le ZIP précédent reste une référence distincte. La présente compilation doit encore être installée et écoutée sur le FM-1.
+La version 3.9.1 est publiée après approbation du mainteneur. Les tests de simulation ne remplacent pas une mesure de charge sur votre FM-1.
 
-Cette livraison porte le nom Sillage 3.8 et l'identité USB FM-1_946380. Un écran d'installation SILLAGE INSTALL doré est inclus. La réverb conserve son traitement antérieur ; aucune nouvelle correction de réverb ou suppression du piano n'a été ajoutée. Ni Bluetooth MIDI, ni automation enregistrée de pitch bend, ni Fill par instrument ne sont annoncés ici. La polyphonie reste le budget partagé de la base (jusqu'à 16 voix lorsque les deux cœurs sont disponibles), pas 16 voix dédiées par piste.
+Cette livraison porte le nom Sillage 3.9.1 et l'identité USB FM-1_946391. Le chemin de réverbération est plus économique (Hall/Stadium et predelay nul), à équations et sortie entière inchangées. Le piano reste présent. Ni Bluetooth MIDI, ni automation de pitch bend, ni Fill par instrument ne sont ajoutés. La polyphonie reste partagée entre les pistes, jusqu'à 16 voix lorsque les deux cœurs sont disponibles.
 
-Le dossier Retour contient le firmware WAVETABLE précédent validé physiquement. Un retour ne convertit pas automatiquement les nouveaux réglages ni les projets 3.8. Conserve des sauvegardes antérieures séparées. Voir le rapport de compilation joint pour les marges exactes de cette construction ; le navigateur ne mesure pas le CPU du FM-1.
+Le dossier Retour Sillage 3.9 contient le fichier exact de la 3.9 validée et son installateur. Conservez des sauvegardes séparées. Voir le rapport de compilation joint pour les marges exactes ; le navigateur ne mesure pas le CPU du FM-1.
 
 
 ## Version finale 3.8 : RESET ALL dans LIVE JAM
 
 GLO maintenu ouvre LIVE JAM. ALGORITHM choisit la piste, K1-K3 sculptent le son et K4 regle son volume. OCT- restaure les trois commandes sonores Live Jam des huit pistes a leurs valeurs d’entree. Volumes, notes, mutes et solos sont conserves. Un preset/moteur remplace est protege d’une restauration incompatible. Mutes, solos et RESET ALL restent immediats : pas de quantisation Live Jam ajoutee.
+
+## Enregistrer la molette MIDI CC1 (MODW)
+
+Sélectionner la piste et affecter MODW à une destination, par exemple CUTOFF, dans LFO → MOD avec une profondeur audible. Lancer PLAY puis REC sur cette piste. Bouger la molette CC1 du clavier MIDI pendant la boucle. Désarmer REC, puis rejouer sans toucher la molette : les événements MODW se rejouent par pas. SAVE PROJECT conserve cette automation. Le pitch bend n’est pas enregistré par cette fonction.

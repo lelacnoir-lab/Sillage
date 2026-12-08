@@ -88,7 +88,7 @@ static const char *head_title(const char *pn)
     if(!ui.home&&!ui.shift&&!ui.menu&&chain_simple_mode&&((chain_simple_mask>>song.sel)&1u)&&(cur_page()->graph==GR_ROLL||cur_page()->graph==GR_BAR)){
         static char label[16]="T1 / PART A";label[1]=(char)('1'+song.sel);label[10]=(char)('A'+(lists.cur[song.sel]&3));return label;
     }
-    return ui.shift ? "SHIFT" : fr.on ? "FREE TAKE" : ui.home ? pn : page_head();
+    return ui.shift ? "SHIFT" : fr.on ? "FREE TAKE" : ui.home ? home_preset_number() : page_head();
 }
 
 /* Show the parameter scope on effect pages, independently of the track shown in the footer. */

@@ -1,0 +1,53 @@
+{
+  "result": "PASS",
+  "reference": "3.8 reverb DSP with the same 3.9 scene/other features",
+  "audio": [
+    {
+      "model": 0,
+      "blocks": 16000,
+      "bitIdentical": true,
+      "predelayTransitions": "0→5→0→20→0 ms",
+      "tail": true
+    },
+    {
+      "model": 2,
+      "blocks": 16000,
+      "bitIdentical": true,
+      "predelayTransitions": "0→5→0→20→0 ms",
+      "tail": true
+    },
+    {
+      "model": 3,
+      "blocks": 16000,
+      "bitIdentical": true,
+      "predelayTransitions": "0→5→0→20→0 ms",
+      "tail": true
+    }
+  ],
+  "dispatchTest": "Serial emulation of the secondary-core job; actual concurrent/hardware timing unmeasured",
+  "timings": [
+    {
+      "model": 0,
+      "beforeMs": 98.79019999999991,
+      "afterMs": 89.40200000000004,
+      "ratio": 0.9049683065729204,
+      "blocks": 150000
+    },
+    {
+      "model": 2,
+      "beforeMs": 169.6963999999998,
+      "afterMs": 165.07980000000043,
+      "ratio": 0.9727949443830312,
+      "blocks": 150000
+    },
+    {
+      "model": 3,
+      "beforeMs": 131.48829999999998,
+      "afterMs": 165.6954999999998,
+      "ratio": 1.2601539452559645,
+      "blocks": 150000
+    }
+  ],
+  "benchmarkLimitation": "PC WebAssembly wall time; no promise of FM-1 CPU percentages or crackle fix",
+  "schedulerCorrection": "Global FX run after C1_WAIT: critical path is max(track work on either core) + buses; no fixed FX reserve or imbalanced dispatch retained"
+}

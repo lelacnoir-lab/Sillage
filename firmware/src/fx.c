@@ -91,7 +91,7 @@ static struct {                          /* HALL's state (in the pool: no .bss) 
     uint32_t ph;                         /* the taps' drift */
     uint8_t side;                        /* sd holds this block's stereo difference (HALL running) */
     int32_t sd[CTL];                     /* the block's left minus right (mix_block: rev_side_mix) */
-    int32_t bx[HL_NC], l[HL_NC], r[HL_NC];   /* the block at half the rate: the diffused send, left, right */
+    int32_t bx[HL_NC];   /* the block at half the rate: the diffused send, left, right */
     int16_t y[HL_NL][HL_NC];             /* the lines' ends, then what goes back into them */
 } hl __attribute__((section(".pool")));
 #define rev_side (hl.sd)
@@ -578,8 +578,12 @@ static __attribute__((noinline)) void rev_hall_mode(const int32_t *rev_in, int32
         int32_t y0 = hl.y[0][i], y1 = hl.y[1][i], y2 = hl.y[2][i], y3 = hl.y[3][i];
         int32_t y4 = hl.y[4][i], y5 = hl.y[5][i], y6 = hl.y[6][i], y7 = hl.y[7][i], x = hl.bx[i];
         int32_t t, p0, p1, p2, p3, p4, p5, p6;
-        hl.l[i] = y0 + y3 + y4 - y7;                    /* the outputs */
-        hl.r[i] = y1 + y2 + y5 + y6;
+        /* Emit the stereo output while y0..y7 are already in registers.
+         * Same integer operations/order as the former l/r temporary pass. */
+        int32_t left=y0+y3+y4-y7,right=y1+y2+y5+y6;
+        int32_t mm=(left+right)*HL_OUT,ss=(left-right)*HL_OUT;
+        out[2u*i]+=(mp+mm)>>1;out[2u*i+1u]+=mm;
+        rev_side[2u*i]=(sp+ss)>>1;rev_side[2u*i+1u]=ss;mp=mm;sp=ss;
         /* the matrix: C = [0 1; -1 Q], Q (7 x 7) = chi(j - i), the quadratic character mod 7 (+1 at distances
          * 1 2 4, -1 at 3 5 6): row 1 + i of Q y = 2 (the three at +1) - (the sum of the 7) + y_1+i */
         t = y1 + y2 + y3 + y4 + y5 + y6 + y7;
@@ -601,15 +605,6 @@ static __attribute__((noinline)) void rev_hall_mode(const int32_t *rev_in, int32
         HL_RUNS(d, HL_LEN[k], m, s, for (i = 0; i < m; i++) b[d + i] = hl.y[k][s + i]; if (!d) b[HL_LEN[k]] = b[0]);
         hl.i[k] = (uint16_t)d;
         b += HL_LEN[k] + 1u;
-    }
-    for (i = 0; i < HL_NC; i++) {                       /* back to 44.1 kHz, between samples */
-        int32_t mm = (hl.l[i] + hl.r[i]) * HL_OUT, ss = (hl.l[i] - hl.r[i]) * HL_OUT;
-        out[2u * i] += (mp + mm) >> 1;
-        out[2u * i + 1u] += mm;
-        rev_side[2u * i] = (sp + ss) >> 1;
-        rev_side[2u * i + 1u] = ss;
-        mp = mm;
-        sp = ss;
     }
     hl.m = mp, hl.s = sp;
     hl.side = 1;
@@ -697,6 +692,12 @@ static void rev_model(uint32_t m, const int32_t *in, int32_t *out, uint32_t n)
 {
     int32_t delayed[CTL];
     uint32_t tap = (uint32_t)song.g[G_RPRE] * FS / 1000u;
+    if(!tap){
+        /* Keep the complete history for a later predelay knob move, but do not
+         * read/scale/store a delayed block that would be discarded at tap 0. */
+        for(uint32_t i=0;i<n;i++)rev_pre[rev_pre_pos++&1023u]=(int16_t)clamp(in[i]/8,-32768,32767);
+        rev_model_raw(m,in,out,n);return;
+    }
     for (uint32_t i = 0; i < n; i++) {
         delayed[i] = rev_pre[(rev_pre_pos - tap) & 1023u] * 8;
         rev_pre[rev_pre_pos++ & 1023u] = (int16_t)clamp(in[i] / 8, -32768, 32767);
@@ -1500,7 +1501,7 @@ static void mix_part(track_t *t, uint32_t n SM_DECL)
     }
     nr = AUDIO_FAR(track_render_sends)(t, b, n, send);
 #if FELUCCA_CPU2
-    part_cost[(uint32_t)(t - trk) % NPART] = (uint16_t)(nr * ENG_VCOST[t->engine % NENGINES] + (nr || t->tail ? 60u + (eq ? 180u : 0u) : 0u));
+    part_cost[(uint32_t)(t - trk) % NPART] = (uint16_t)(nr * ENG_VCOST[t->engine % NENGINES] + (nr || t->tail ? 60u + (eq ? 180u : 0u) + ((t->p[P_ITYPE] || t->ins_run) ? (t->p[P_ITYPE] == IT_JUNO ? 180u : t->p[P_ITYPE] >= IT_PHASER ? 100u : 40u) : 0u) : 0u));
 #endif
     if (nr)
         t->tail = t->p[P_ITYPE] ? 64 : 16;              /* blocks of DIST / INSERT state to run out after the last

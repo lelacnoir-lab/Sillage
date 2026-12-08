@@ -2228,7 +2228,7 @@ static int select_engine(uint32_t e)
     ui.force = 1;
     if (set_engine(e))
         return 1;
-    ui_say("ENGINE ", ENGINES[TSEL->eng_req]->name);
+    if (!ui.home) ui_say("ENGINE ", ENGINES[TSEL->eng_req]->name);
     return 0;
 }
 
@@ -2361,6 +2361,23 @@ static uint32_t preset_pos(uint32_t *total)
     *total = n;
     return pos == 0xFFFFFFFFu ? n : pos; /* current sound need not be in the list */
 }
+static struct {uint32_t key; uint16_t pos;} home_nav[NTRK] __attribute__((section(".pool")));
+static struct {uint32_t key;char text[8];} home_number __attribute__((section(".pool")));
+static uint32_t home_sound_key(void){return 1u+TSEL->eng_req+((uint32_t)TSEL->preset<<8)+(user_of(TSEL)<<16)+((uint32_t)song.sel<<24);}
+/* Cached ordinal and one common formatter, including remapped factory entries. */
+static const char *home_preset_number(void){
+ uint32_t key=home_sound_key();
+ if(home_number.key!=key){
+  uint32_t u=user_of(TSEL),n,total;char *b=home_number.text;
+  home_number.key=key;
+  if(u<UP_SLOTS)n=u;
+  else if(home_nav[song.sel%NTRK].key==key)n=home_nav[song.sel%NTRK].pos;
+  else {n=preset_grouped_pos(&total);if(n>=total){str_cpy(b,"INIT",8);return b;}}
+  *b++=u<UP_SLOTS?'U':'P';n++;
+  if(n<100u)*b++='0';if(n<10u)*b++='0';fmt_int(b,(int32_t)n);
+ }
+ return home_number.text;
+}
 static uint32_t preset_at(uint32_t n, uint32_t *k)
 {
     uint32_t all;
@@ -2418,6 +2435,9 @@ static void preset_go(uint32_t n)                    /* load list index n into t
     } else if (e == TSEL->eng_req || !select_engine(e)) {   /* (refused: not its preset either) */
         apply_preset(k);
     }
+    if(!list_mode()){home_nav[song.sel % NTRK].pos=(uint16_t)n;home_nav[song.sel % NTRK].key=home_sound_key();}
+    else home_nav[song.sel % NTRK].key=0;
+    home_number.key=0;
     ui.force = 1;
 }
 
@@ -2463,6 +2483,7 @@ static void eng_list_step(int32_t direction)         /* the next / previous soun
 static void preset_step(int32_t direction)
 {
     uint32_t total, cur = preset_pos(&total);
+    if(!list_mode() && home_nav[song.sel % NTRK].key==home_sound_key() && home_nav[song.sel % NTRK].pos<total)cur=home_nav[song.sel % NTRK].pos;
     if (!total) { ui_message(list_mode() > 1u ? "NO SOUNDS" : "NO FAVORITES"); return; }
     preset_go(cur >= total ? (direction > 0 ? 0 : total - 1) :
               (cur + (direction > 0 ? 1u : total - 1u)) % total);
@@ -2777,12 +2798,12 @@ static int poly_apply(uint32_t k,int len,int div){
  }
  if(transport_busy()){ui_message("WAIT FOR PLAYBACK");return 0;}
  uint32_t cur=lists.cur[k],count=chain_simple_count(k);
- if(trk_keep(k)){ui_message("PARTS SAVE FAILED");return 0;}
- for(uint32_t j=0;j<count;j++)if(lists.ent[k][j][0]&&!chain_simple_unique(k,j)){ui_message("PARTS MEMORY FULL");return 0;}
+ if(trk_keep(k)){ui_message("SAVE FAILED");return 0;}
+ for(uint32_t j=0;j<count;j++)if(lists.ent[k][j][0]&&!chain_simple_unique(k,j)){ui_message("PATTERNS FULL");return 0;}
  for(uint32_t j=0;j<count;j++){
-  if(lists.ent[k][j][0]&&(ent_go(k,j)&~2u)){ui_message("PART LOAD FAILED");return 0;}
+  if(lists.ent[k][j][0]&&(ent_go(k,j)&~2u)){ui_message("LOAD FAILED");return 0;}
   trk[k].p[P_SLEN]=(int16_t)len;trk[k].p[P_SDIV]=(int16_t)div;motion_rebase(&trk[k]);
-  if(trk_keep(k)){ui_message("PARTS SAVE FAILED");return 0;}
+  if(trk_keep(k)){ui_message("SAVE FAILED");return 0;}
  }
  if(lists.ent[k][cur][0]&&(ent_go(k,cur)&~2u))return 0;
  ui.cursor=ui.cursor%(uint32_t)len;ui.force=1;return 1;

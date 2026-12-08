@@ -581,7 +581,7 @@ static void song_edit(void)
     else if (ent_pat(k, e) == PAT_NONE)
         ui_say(b, " EMPTY");
     else if (transport_busy())
-        ui_message("STOP TO CLEAR");
+        ui_message("STOP FIRST");
     else
         confirm_open(CF_CLEAR_ENTRY, e);
 }
@@ -1583,7 +1583,7 @@ static void bar_edit_current(track_t *t)
     step_t steps[NSTEP];
     motion_store_t source, result = {0};
     if (transport_busy()) {
-        ui_message("STOP TO EDIT BAR");
+        ui_message("STOP FIRST");
         return;
     }
     ed_open(steps, t, len);
@@ -1730,7 +1730,7 @@ static void bar_edit_current(track_t *t)
 static void bar_edit_apply(track_t *t){
  uint32_t k=trk_index(t),span=bar_steps(t),part,bar;
  if(bar_action!=BAR_PASTE || !((chain_simple_mask>>k)&1u) || !span){bar_edit_current(t);return;}
- if(transport_busy()){ui_message("STOP TO EDIT BAR");return;}
+ if(transport_busy()){ui_message("STOP FIRST");return;}
  if(!bar_clip.len){ui_message("COPY A BAR FIRST");return;}
  bar_resolve(t,bar_dest,&part,&bar);
  if(part!=(lists.cur[k]&3u)){
@@ -2084,14 +2084,14 @@ static void act_do(void)
             if (!(n = pool_unused()))
                 ui_message("NOTHING UNUSED");
             else if (transport_busy())
-                ui_message("STOP TO CLEAR");
+                ui_message("STOP FIRST");
             else
                 confirm_open(CF_CLEAR_UNUSED, n);
         } else if (!pool_used(id)) {
             ui_message(ui.bact == BA_EMPTY ? "NOTHING TO EMPTY" : "NOTHING TO CLEAR");
         } else if (ui.bact == BA_EMPTY) {
             if (transport_busy())
-                ui_message("STOP TO EMPTY");
+                ui_message("STOP FIRST");
             else
                 confirm_open(CF_EMPTY_BANK, id);
         } else if ((n = pool_refs(id)) != 0u) {          /* "USED BY 3 ENTRIES" */
@@ -2100,7 +2100,7 @@ static void act_do(void)
             str_cpy(b + str_len(b), n == 1u ? " ENTRY" : " ENTRIES", sizeof b - str_len(b));
             ui_message(b);
         } else if (transport_busy()) {
-            ui_message("STOP TO CLEAR");
+            ui_message("STOP FIRST");
         } else {
             confirm_open(CF_ERASE_BANK, id);
         }
@@ -2119,7 +2119,7 @@ static void act_do(void)
         else if (c != 3u)
             up_ui(c - 1u, ui.uslot);
         else if (transport_busy())
-            ui_message("STOP TO SAVE");
+            ui_message("STOP FIRST");
         else if (up_used(ui.uslot) || up_old(ui.uslot))     /* ((2.0) an OLD FORMAT one asks too) */
             confirm_open(CF_OVR_USER, ui.uslot);
         else
@@ -2160,7 +2160,7 @@ static void act_do(void)
         break;
     case G_SAVE:                                          /* the NAME screen writes it */
         if (transport_busy())
-            ui_message("STOP TO SAVE");
+            ui_message("STOP FIRST");
         else if (project_used(k))
             confirm_open(CF_OVR_PROJ, k);
         else
@@ -2317,6 +2317,7 @@ static void presets_turn(int32_t s)
     if (!ui.home && g == GR_PRESET_INIT)
         return;
     if (ui.home || g == GR_BROWSE) {
+        if (ui.home) ui.preset_lists[song.sel % NTRK] = 1u; /* HOME always browses the complete library. */
         preset_step(s);
     } else if (step_page(g) || g == GR_FEEL) {
         if (roll_on() && ui.entry_open) {

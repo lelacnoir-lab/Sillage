@@ -202,7 +202,7 @@ static void layer_lock_input(uint32_t pressed)
     if (!ui.lock)
         return;
     if (pressed & ly_bit(ui.lock)) {
-        if(ui.lock==LAYER_GLO)ui.ly_t0=(fm1_ticks()&~15u)|1u|LY_OPEN; /* a fresh peek, not the old long hold */
+        if(ui.lock==LAYER_GLO)ui.ly_t0=(fm1_ticks()&~15u)|1u|LY_OPEN|LY_DEAD; /* a fresh peek, not the old long hold */
         ui.lock = 0;
     }
     else if (pressed & ~keep & ~(1u << panel.btn[B_HOME]))
@@ -1210,12 +1210,16 @@ static void layer_glo(void)
         char note[4];
         if (t < NTRK) {
             int32_t x = 4 + 59 * (int32_t)(t % 4u), y = 2 + 41 * (int32_t)(t / 4u);
-            char title[] = {(t==song.sel?'>':' '),'T', (char)('1' + t), 0};
+            char title[] = {'T', (char)('1' + t), 0};
             cv_text_in(x, y, 54, &AF_S, title, T_TRK(t), cv_bg);
             glo_note(note, p, 0);
             glo_pair_cell(x, y + 11, "SOLO", note, 1, (perf_solo >> t) & 1u);
             glo_note(note, p, 1);
             glo_pair_cell(x + 28, y + 11, "MUTE", note, 0, trk[t].p[P_MUTE] || trk_cut(t));
+            if(t==song.sel){
+                cv_frame(x-2,y-1,58,39,T_TRK(t));
+                cv_rect(x,y-1,54,2,T_TRK(t));
+            }
         } else if (t >= GW_ALL && t <= GW_TAP) {
             int32_t x = 4 + 78 * (int32_t)(t - GW_ALL);
             uint16_t ink, fill = lc_fill(t == GW_FILL && seq_fill_on() ? LS_HELD :
@@ -1631,9 +1635,7 @@ static void draw_layer(void)
         } else if (l == LAYER_GLO) {
             char name[24],line[32];sound_name(TSEL,name);
             line[0]='T';line[1]=(char)('1'+song.sel);line[2]=' ';line[3]=0;str_cpy(line+3,name,29);
-            cv_free_text(8,0,&AF_S,line,T_TRK(song.sel),T_BG,148);
-            cv_free_text(160,0,&AF_S,ENGINES[TSEL->eng_req%NENGINES]->name,T_MID,T_BG,72);
-            cv_free_hint(8,12,"ALGORITHM: CHOOSE TRACK",T_MID,T_BG,224);
+            cv_free_text(8,-5,&AF_V,line,T_TRK(song.sel),T_BG,224);
             cv_free_hint(8,25,jam_reset.dirty?"OCT-: RESET ALL":"",T_ACCENT,T_BG,224);
         } else if (l == LAYER_PERF) {                   /* (Skiff) as the B mockup: what the keys do, on the names' */
             const char *r = "BLACK: MUTE";

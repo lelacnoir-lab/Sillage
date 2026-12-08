@@ -1,0 +1,29 @@
+{
+  "version": "Sillage 3.9.1",
+  "identity": "FM-1_946391",
+  "firmware_sha256": "c79d4af9488776caedbfe8baee9fae48deafab9de9e4b00d123bc3aa175dc840",
+  "memory": {
+    "flash": {
+      "used": 581556,
+      "free": 8
+    },
+    "main_ram": {
+      "used": 94124,
+      "free": 84
+    },
+    "ram_code_undo": {
+      "used": 31452,
+      "free": 1060
+    },
+    "pool": {
+      "used": 351728,
+      "free_above_8192_reserve": 528
+    },
+    "loader_bytes": 7247
+  },
+  "source_files_verified": 296,
+  "compilation_profile": "SILLAGE_UI_COMPACT=broad; interrupt-reachable functions remain -Os",
+  "physical_test": "Test the selected-track frame on FM-1; no new audio processing or quantization",
+  "rollback_sha256": "0086d43f7215f5de70c269408eb205ac4245a65a647637b788fa17b2a9c4a9c8",
+  "public_upload": false
+}

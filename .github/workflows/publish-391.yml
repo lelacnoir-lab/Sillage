@@ -1,0 +1,40 @@
+name: Publish validated Sillage 3.9.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-391.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify the approved package and prepare public files
+        run: python3 tools/publish391.py --stage
+      - name: Commit matching sources, editor, installer and manuals
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish validated Sillage 3.9.1 sources and public pages'
+          git push origin HEAD:main
+          python3 tools/verify_release_391.py
+      - name: Publish new 3.9.1 release, preserve previous releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v3.9.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Refusing to overwrite an existing v3.9.1 release.'
+            exit 1
+          fi
+          gh release create v3.9.1 dist/release-3.9.1/* --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" --title 'Sillage 3.9.1' --notes-file RELEASE_NOTES_3.9.1.md --latest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sillage-3.9.1-verified-publication
+          path: dist/release-3.9.1/
+          if-no-files-found: error
+          retention-days: 30
